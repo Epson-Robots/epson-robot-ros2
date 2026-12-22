@@ -7,16 +7,24 @@
 このパッケージは、以下を提供します。
 
 - エプソンのコントローラーとの通信用ノード
-- MoveIt!2構成ファイル
+- MoveIt2構成ファイル
 - URDF
 
-MoveIt2!とROS2 Controlを利用して、エプソンのロボットを制御できます。
+MoveIt2または、MoveItServoとROS2 Controlを利用して、エプソンのロボットを制御できます。
 
-本パッケージには、MoveIt2!とROS2 Controlを利用したデモプログラムも用意されています。必要に応じてご利用ください。
+本パッケージには、MoveIt2または、MoveItServoとROS2 Controlを利用したデモプログラムも用意されています。必要に応じてご利用ください。
 
 ### 1.1 注意事項
 
 MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではありません。これらのパッケージをよく理解した上で、本パッケージを使用してください。
+
+### 1.2 MoveItServoについて
+
+MoveItServoでは、逐次速度指令を与えることでリアルタイムなロボット制御を行うことが可能です。これによって、ジョイスティック入力やセンサ入力に応じたロボット動作を実現できます。本パッケージでは、MoveItServoへの入力に応じてロボットが動作する機能を提供します。ジョイスティックやセンサなどのデバイス、それらのデータからMoveItServoへの入力(速度指令)を生成するプログラムはお客様でご用意ください。また、プログラム作成にあたって、MoveItServoを利用したデモプログラムを用意しておりますので必要に応じてご利用ください。  
+Jazzy版MoveItServoを利用してスカラロボットを制御するお客様は、[Jazzy版MoveItServoをスカラロボットで利用する方へ](#9-jazzy版moveitservoをスカラロボットで利用する方へ)を必ずお読みください。  
+
+![](./docs/overview_moveitservo.png)
+
 
 ## 2. 必要な機材
 
@@ -25,7 +33,7 @@ MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではあ
     使用できる機種について詳細は、[対応機種](#21-対応機種)を参照してください。
 - エプソン製ロボットコントローラー
 
-    本パッケージはコントローラーRC800 (Ver 8.1.1.0以上)で利用できます。事前に、コントローラーオプション"Real-time Motion Control"を購入、有効化します。詳細は以下を参照してください。  
+    本パッケージはコントローラーRC800-Aまたは、RC800-B (Ver 8.1.1.0以上)で利用できます。事前に、コントローラーオプション"Real-time Motion Control"を購入、有効化します。詳細は以下を参照してください。  
     "Epson RC+ 8.0 ユーザーズガイド"
 - Windows PC、USBケーブル
 
@@ -50,13 +58,13 @@ MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではあ
 
 - ROS2パッケージ: 1.1.0以上
 - クライアントライブラリー: 1.1.0以上
-- コントローラーRC800: 8.1.2.0以上
+- コントローラーRC800-Aまたは、RC800-B: 8.1.2.0以上
 
 以下の機種一覧で <sup>\*</sup> がついている機種は、以下のバージョン条件を満たしている必要があります。
 
 - ROS2パッケージ: 1.0.0以上
 - クライアントライブラリー: 1.0.0以上
-- コントローラーRC800: 8.1.1.0以上
+- コントローラーRC800-Aまたは、RC800-B: 8.1.1.0以上
 
 **スカラロボット**
 
@@ -79,8 +87,8 @@ MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではあ
 
 本パッケージを利用するLinux PCの推奨環境は以下の通りです。すべてのPCでの動作を保証するものではありません。
 
-- OS: Ubuntu22.04LTS
-- ROS2 Version: Humble
+- OS: Ubuntu22.04LTS または、Ubuntu24.04LTS
+- ROS2 Version: Humble または、Jazzy
 - CPU: Intel Core i7以上
 - メモリー: 16GB以上
 
@@ -100,6 +108,7 @@ MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではあ
 
     ```shell-session
     sudo apt install python3-rosdep
+    sudo rosdep init
     ```
 
 3. ホームディレクトリーに本パッケージをgit cloneします。
@@ -108,20 +117,27 @@ MoveIt!2とROS2 Controlは、エプソンが提供するパッケージではあ
     git clone https://github.com/Epson-Robots/epson-robot-ros2.git
     ```
 
-4. 依存関係を解決します。
+4. 依存関係を解決します。  
+    (ROS2 Distro)は、ご利用になるROS2バージョンに応じてhumbleまたは、jazzyのいずれかを指定してください。  
 
     ```shell-session
     sudo apt update
-    rosdep install --ignore-src -y --rosdistro humble --from-paths epson-robot-ros2
+    rosdep update
+    rosdep install --ignore-src -y --rosdistro (ROS2 Distro) --from-paths epson-robot-ros2
     ```
 
-5. workspaceをビルドします。
+5. workspaceをビルドします。  
+ 　(ROS2 Distro)は、ご利用になるROS2バージョンに応じてhumbleまたは、jazzyのいずれかを指定してください。  
 
     ```shell-session
+    source /opt/ros/(ROS2 Distro)/setup.bash
     cd epson-robot-ros2
     colcon build
     source install/setup.sh
     ```
+
+Jazzy版MoveItServoを利用してスカラロボットを制御するお客様は、[Jazzy版MoveItServoをスカラロボットで利用する方へ](#9-jazzy版moveitservoをスカラロボットで利用する方へ)を確認の上、追加の手順を実施してください。
+
 
 ## 4. コントローラーのセットアップ
 
@@ -142,10 +158,20 @@ Linux PC側の手順を以下に示します。[コントローラーのセッ�
 4. コントローラーのLEDが"AUTO"のみ点滅状態になるまで待ちます。
 5. Linux PCの本パッケージをインストールしたROS2 workspaceでターミナルを開き、以下のコマンドを実行します。オプションについては後述します。<sup>\*</sup>
 
-    ```shell-session
-    $ ros2 launch epson_robot_bringup epson_robot.launch.py <オプション>
-    ```
-6. 起動したターミナルでCtrl-Cを実行すると、ROS2ノードが停止します。
+[MoveItを利用する場合]
+
+```
+shell-session
+$ ros2 launch epson_robot_bringup epson_robot.launch.py <オプション>
+```
+[MoveItServoを利用する場合]
+
+```
+shell-session
+$ ros2 launch epson_robot_bringup epson_robot_moveit_servo.launch.py <オプション>
+```
+
+1. 起動したターミナルでCtrl-Cを実行すると、ROS2ノードが停止します。
 
 <sup>\*</sup> クライアントライブラリーをロードできるように、LD_LIBRARY_PATHなどを設定してください。
 
@@ -175,18 +201,19 @@ Linux PC側の手順を以下に示します。[コントローラーのセッ�
 |password|コントローラーと通信を確立するためのパスワードを指定します。|""|
 |buffer_size|コントローラーに送信する動作指令値用のバッファーについて、サイズ <sup>\*6</sup> 設定します。|5|
 |namespace|トピック、サービスの名前空間を指定します。|epson_robot_control|
-|log_lovel|ROS Logの表示レベルを指定します。|2|
+|log_level|ROS Logの表示レベルを指定します。|2|
 
 
 - <sup>\*1</sup> コントローラーの設定について詳細は、以下のマニュアルを参照してください。  
     "Epson RC+ 8.0 ユーザーズガイド - リアルタイム動作指令"
 - <sup>\*2</sup> 動作指令型を1に指定すると、ロボット制御と並列して標準I/O出力が制御できます。詳しくは、[Topic](#532-topic)内の"標準I/O出力"を参照してください。
-- <sup>\*3</sup> 現在値型を1に指定すると、ロボット制御と並列して標準I/O入力が取得できます。詳しくは、[Topic](#532-topic)内の"標準I/O入力"を参照してください。
+- <sup>\*3</sup> 現在値型を1に指定すると、ロボット制御と並列して標準I/O入力が取得できます。詳しくは、Topic内の"標準I/O入力"を参照してください。  
 - <sup>\*4</sup> 質量、負荷モーメント、偏心量に応じて、ロボット動作に関わるパラメーターを最適化します。
 - <sup>\*5</sup> セキュリティファイルの詳細は、[セキュリティファイルについて](#6-セキュリティファイルについて)を参照してください。
-- <sup>\*6</sup> 本パッケージを利用してロボットを制御する場合、コントローラー内では、動作指令値を一度バッファーに格納し、コントローラーの制御周期ごとにバッファーの動作指令値を読み出し、ロボットを制御します。このオプションで、そのバッファーのサイズを設定できます。
+- <sup>\*6</sup> 本パッケージを利用してロボットを制御する場合、コントローラー内では、動作指令値を一度バッファーに格納し、コントローラーの制御周期ごとにバッファーの動作指令値を読み出し、ロボットを制御します。このオプションで、そのバッファーのサイズを設定できます。  
 
-オプションを指定したROS2ノードの起動例は以下の通りです。
+
+オプションを指定したROS2ノードの起動例は以下の通りです。(MoveIt利用時の例)
 
 ```shell-session
 $ ros2 launch epson_robot_bringup epson_robot.launch.py rb_model:=GX4-C251S controller_ip:=192.168.0.10 controller_port:=7500 password:=user log_level:=1 weight:=3 inertia:=0.03  eccentricity:=50`
@@ -231,7 +258,7 @@ $ ros2 launch epson_robot_bringup epson_robot.launch.py rb_model:=GX4-C251S cont
 |バッファーサイズの取得|/"namespace"/get_buffer_size|epson_robot_msgs/srv/GetBufferSize|-|int16 res<br>uint16 buffer_size| Get_BufferSize関数に相当|
 |現在値の取得|/"namespace"/get_current_ja|epson_robot_msgs/srv/GetCurrentJA|-|int16 res<br>float64[] current_ja|Get_CurrentJA関数に相当|
 |リセット|/"namespace"/reset|epson_robot_msgs/srv/Reset|-|int16 res|Reset関数に相当|
-|標準I/O出力を1Bit制御|/"namespace"/set_digital_output_bit|epson_robot_msgs/srv/SetDigitalOutputBit|uint8 bitnum<br>uint8 bitdata uint8|int16 res|Set_DigitalOutput_Bit関数に相当|
+|標準I/O出力を1Bit制御|/"namespace"/set_digital_output_bit|epson_robot_msgs/srv/SetDigitalOutputBit|uint8 bitnum<br>uint8 bitdata|int16 res|Set_DigitalOutput_Bit関数に相当|
 |標準I/O出力を1Byte制御|/"namespace"/set_digital_output_byte|epson_robot_msgs/srv/SetDigitalOutputByte|uint8 bytenum<br>uint8 bytedata|int16 res|Set_DigitalOutput_Byte関数に相当|
 |標準I/O出力の任意のBit番号の状態取得|/"namespace"/get_digital_output_bit|epson_robot_msgs/srv/GetDigitalOutputBit|uint8 bitnum|int16 res<br>uint8 bitdata|Get_DigitalOutput_Bit関数に相当|
 |標準I/O出力の任意のByte番号の状態取得|/"namespace"/get_digital_output_byte|epson_robot_msgs/srv/GetDigitalOutputByte|uint8 bytenum|int16 res<br>uint8 bytedata|Get_DigitalOutput_Byte関数に相当|
@@ -261,6 +288,9 @@ $ ros2 launch epson_robot_bringup epson_robot.launch.py rb_model:=GX4-C251S cont
 - メッセージ内容
     - uint8 safeguard
     - uint8 estop
+    - uint8 nstop
+    - uint8 interlock
+    - uint8 safepause
     - uint16 operation_mode
     - uint16 err_num
     - uint16 wrn_num
@@ -305,7 +335,7 @@ $ ros2 launch epson_robot_bringup epson_robot.launch.py rb_model:=GX4-C251S cont
 
 メッセージとなるworddataでは、標準I/O出力2Byte分に対する指令をユーザープログラムからパブリッシュしてください。たとえば、標準I/O出力の4Bit目と12Bit目を制御する場合は、"0001 0000 0001 0000"の10進数となる4112をパブリッシュしてください。
 
-### 5.4 ロボット制御の開始および終了手順
+### 5.4 ロボット制御の開始および終了手順(MoveIt利用時)
 
 **!!!注意!!!**
 
@@ -317,7 +347,7 @@ joint_limits.yamlに記載した最大角加速度や、epson_robot_property.xac
 
 **最大角加速度の算出式**
 
-Max_acc'= Mac_acc * (Coef_weight * 0.001) * (Coef_eccentricity * 0.001)  * (Coef_inertia * 0.001) <sup>\*</sup>
+Max_acc'= Max_acc * (Coef_weight * 0.01) * (Coef_eccentricity * 0.01)  * (Coef_inertia * 0.01) <sup>\*</sup>
 
 - Max_acc' = 調整後の最大角加速度
 - Max_acc  = 最大角加速度
@@ -329,7 +359,7 @@ Max_acc'= Mac_acc * (Coef_weight * 0.001) * (Coef_eccentricity * 0.001)  * (Coef
 
 **最大速度の算出式**
 
-Max_vel'= Mac_vel * (Coef_weight * 0.001)
+Max_vel'= Max_vel * (Coef_weight * 0.01)
 
 - Max_vel' = 調整後の最大角速度
 - Max_vel  = 最大角速度
@@ -400,22 +430,86 @@ Rvizにてロボットを動作させるときは、GUI上のAccel Scaling、Vel
 
 ユーザープログラムからは、[Service](#531-service)のROS2ノードのターミネイトするサービスを利用してロボット制御を終了することもできます。
 
-### 5.4.4 例外発生後の復帰処理
+### 5.5 ロボット制御の開始および終了手順(MoveItServo利用時)  
 
-コントローラーでのエラー発生/非常停止/安全扉の開扉後に、ユーザープログラムにてロボット動作を復帰させるには、これらの例外が発生したときに、弊社が提供するハードウェアコンポーネントをINACTIVATE状態にします。その後、発生した例外に対処し、再度ハードウェアコンポーネントをACTIVATE状態にすると、ロボット動作を再開できます。
+#### 5.5.1 ロボット制御開始前  
+[ロボット制御開始前](#541-ロボット制御開始前)の手順を実施します。  
 
-ユーザープログラムからハードウェアコンポーネントをINACTIVATE/ACTIVATEする方法は、本パッケージのデモプログラムepson_moveit_exception_demo.cppのcontroller_manager_activate関数を参照してください。また、コマンドラインからは、以下のコマンドによってハードウェアコンポーネントの状態を遷移させることが可能です。
+#### 5.5.2 ロボット制御開始  
+[ROS2ノードの起動と終了](#51-ros2ノードの起動と終了)の1～5の手順にしたがって、ROS2ノードを起動します。以下のサービスを実行することでMoveItServoでの制御が可能になります。  
 
-**INACTIVATE状態への遷移**
+**!!!警告!!!**  
+***
+本手順を実施すると、ロボットが動作をするのでご注意ください。  
+また、ユーザープログラムの不具合等で異常なロボット動作が生じた場合には、非常停止ボタンを押下してロボットを停止させてください。  
+空走距離と空走時間の詳細は、各ロボット機種のマニュアルを参照してください。<sup>\*</sup>  
+- "ロボットマニュアル - 非常停止時の停止時間と停止距離"
+- "ロボットマニュアル - セーフガード開時の停止時間と停止距離"
+
+<sup>\*</sup>
+
+- ロボットの機種ごとに空走距離と空走時間は異なります。ロボットシリーズ、可搬重量やアーム長をご確認の上、空走距離と空走時間をご確認ください。
+- 標準モードのグラフをご確認ください  
+
+***
+  
+
+[Humbleの場合]  
+|サービス名|サービス型|リクエスト|
+|--|--|--|
+|/servo_node/start_servo|std_srvs::srv::Trigger|-|
+
+[Jazzyの場合]
+|サービス名|サービス型|リクエスト|
+|--|--|--|
+|/servo_node/switch_command_type|moveit_msgs::srv::ServoCommandType|command_type: 0または1<sup>\*</sup>|
+
+<sup>\*</sup>  
+0(moveit_msgs::srv::ServoCommandType::Request::JOINT_JOG): 各関節の速度指令を送るモード。  
+1(moveit_msgs::srv::ServoCommandType::Request::TWIST): エンドエフェクタの直線速度・角速度の速度指令を送るモード  
+Jazzyでは、モードの切り替えごとに本サービスを実行する必要があります。  
+
+サービスを実行後、以下のTopicをパブリッシュすることでMoveItServoによってロボットが制御されます。MoveItServoへの速度指令の周期が0.1秒以上経過するとMoveItServoがタイムアウトし、各関節が0[rad/s]になるように更新を行うため、それより短い周期でパブリッシュしてください。  
+
+[エンドエフェクタの直線速度・角速度の速度指令で制御する場合]
+|トピック名|メッセージ型|メッセージ|
+|--|--|--|
+|/servo_node/delta_twist_cmds|geometry_msgs::msg::TwistStamped|header.stamp:現在時刻<br> header.frame_id: 基準の座標系<br> twist.linear.x:X方向の速度指令<br> twist.linear.y:Y方向の速度指令<br> twist.linear.z:Z方向の速度指令<br> twist.angular.x:X軸周りの角速度指令<br> twist.angular.y:Y軸周りの角速度指令<br> twist.angular.z:Z軸周りの角速度指令|
+
+[エンドエフェクタの直線速度・角速度の速度指令で制御する場合]
+|トピック名|メッセージ型|メッセージ|
+|--|--|--|
+|/servo_node/delata_joint_cmds|control_msgs/msg/JointJog|header.stamp:現在時刻<br> joint_names:各軸の関節名<br> velocities:各関節への速度指令|
+
+### 5.5.3 ロボット制御終了
+[ロボット制御終了](#543-ロボット制御終了)の手順を実施します。  
+
+### 5.6 例外発生後の復帰処理
+
+コントローラーでのエラー発生/非常停止/安全扉開扉後にロボット動作を復帰させるには、以下の手順を実施してください。
+
+**ハードウェアコンポーネントのINACTIVATE状態への遷移**
 
 ```shell-session
-ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: '', target_state: {id: 2, label: 'inactive'}}"
+ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: 'EPSON_ROBOT', target_state: {id: 2, label: 'inactive'}}"
 ```
 
-**ACTIVATE状態への遷移**
+**ジョイントトラジェクトリーコントローラーのINACTIVATE状態への遷移**  
 
 ```shell-session
-ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: '', target_state: {id: 3, label: 'active'}}"
+ros2 control switch_controllers --deactivate epson_joint_trajectory_controller
+```
+
+**ハードウェアコンポーネントのACTIVATE状態への遷移**
+
+```shell-session
+ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: 'EPSON_ROBOT', target_state: {id: 3, label: 'active'}}"
+```
+
+**ジョイントトラジェクトリーコントローラーのACTIVATE状態への遷移**
+
+```shell-session
+ros2 control switch_controllers --activate epson_joint_trajectory_controller
 ```
 
 **!!!警告!!!**
@@ -465,6 +559,8 @@ https://github.com/Epson-Robots/rtmc-client-library/script.git
 
 ## 7. デモプログラムの使い方
 
+### 7.1 ロボット動作デモプログラムの使い方(MoveIt向け)
+
 本パッケージでは、2種類のデモプログラムを用意しています。
 
 - 標準デモ: MoveIt!とROS2 Controlを使用してロボットを動作させるデモプログラムです。
@@ -489,6 +585,101 @@ GX4-C251Sを標準デモプログラム動作する際のプログラム実行�
 |vel_factor|MoveIt! APIで設定するVelocityScaling Factorを指定します。|1.0|
 |number_cycles|Pick and Placeの回数を指定します。|3.0|
 
+### 7.2 ロボット動作デモプログラムの使い方(MoveItServo向け)
+
+本パッケージでは、SDL2対応のゲームコントローラからロボットをオペレーションすることができるデモプログラムを用意しています。  
+
+**!!!警告!!!**  
+***
+本手順を実施するとゲームパッドの操作によって、ロボットが動作するのでご注意ください。  
+また、操作ミス等で異常なロボット動作が生じた場合には、非常停止ボタンを押下してロボットを停止させてください。  
+空走距離と空走時間の詳細は、各ロボット機種のマニュアルを参照してください。<sup>\*</sup>  
+- "ロボットマニュアル - 非常停止時の停止時間と停止距離"
+- "ロボットマニュアル - セーフガード開時の停止時間と停止距離"
+
+<sup>\*</sup>
+
+- ロボット機種ごとに空走距離と空走時間は異なります。ロボットシリーズ、可搬重量やアーム長をご確認の上、空走距離と空走時間をご確認ください。
+- 標準モードのグラフをご確認ください  
+***
+
+以下のようにデモプログラムを実行してください。  
+以下は、起動オプションのspeed_modeが1(中速モード)、deadzoneが0.1. do_bitmaskが0の設定値でデモを実行する例です。
+
+ ```shell-session
+  ros2 launch epson_robot_demo epson_joystick_teleop_demo.launch.py speed_mode:=1 deadzone:=0.1 do_bitmask:=0
+ ```  
+
+デモプログラムの起動引数に関しては、以下の通りです。    
+
+|項目|説明|デフォルト値|
+|--|--|--|
+|speed_mode|ロボットの動作速度モードです。0が低速モード。1が中速モード、2が高速モードです。|1|
+|deadzone|アナログ入力の不感帯です。例えば0.1の場合、-0.1～0.1の入力値は切り捨てられてます。|0.1|
+|do_bitmask<sup>\*1</sup>|コントローラの標準IO出力への制御値です。10進数で指定してください。<br> 例えば、標準I/O出力の4Bit目と12Bit目を制御する場合は、"0001 0000 0001 0000"の10進数となる4112を指定してください。<br> |0|
+ 
+<sup>\*1</sup> do_bitmaskを指定し、標準IO出力を制御する場合は[ROS2ノードの起動と終了](#51-ros2ノードの起動と終了)の手順5に記載のコマンドを実行する際にオプションでsend_formatを1に設定してください。  
+
+**!!!警告!!!**  
+***
+本手順を実施するとゲームパッドの操作によって、ロボットが動作するのでご注意ください。  
+また、操作ミス等で異常なロボット動作が生じた場合には、非常停止ボタンを押下してロボットを停止させてください。  
+空走距離と空走時間の詳細は、各ロボット機種のマニュアルを参照してください。<sup>\*</sup>  
+- "ロボットマニュアル - 非常停止時の停止時間と停止距離"
+- "ロボットマニュアル - セーフガード開時の停止時間と停止距離"
+
+<sup>\*</sup>
+
+- ロボット機種ごとに空走距離と空走時間は異なります。ロボットシリーズ、可搬重量やアーム長をご確認の上、空走距離と空走時間をご確認ください。
+- 標準モードのグラフをご確認ください  
+
+***
+
+SDL2対応コントローラでのロボット操作方法は以下の通りです。  
+
+Shoulder Buttons
+
+                    LT                 RT
+                 ┌─────┐           ┌─────┐
+                 │ LB  │           │ RB  │
+                 └─────┘           └─────┘
+
+Controller Layout
+
+        ╭───────────────────────────────╮
+        │      BACK          START      │
+        │                               │
+        │    ○ LS                       │
+        │                       Y       │
+        │                     X   B     │
+        │                       A       │
+        │                               │
+        │        ^                      │
+        │      < + >                    │
+        │        v                      │
+        │                               │
+        │                  ○ RS         │
+        ╰───────────────────────────────╯
+※LSとRSは、Left joy stickとRight joy stickを意味します。    
+
+|操作|ロボット動作|
+|--|--|
+|LS ← →|X軸方向にロボットが動作します。|
+|LS ↑ ↓|Y軸方向にロボットが動作します。|
+|RS ↑ ↓|Z軸方向にロボットが動作します。|
+|RS ← →|X軸回転方向にロボットが動作します。|
+|LT/RT |Y軸回転方向にロボットが動作します。|
+|LB/RB|Z軸回転方向にロボットが動作します。|
+|(< or B) and LS ← →|Joint1が動作します。|
+|(< or B) and LS ↑ ↓|Joint2が動作します。|
+|(< or B) and RS ↑ ↓|Joint3が動作します。|
+|(< or B) and RS ← →|Joint4が動作します。|
+|(< or B) and LT/RT |Joint5が動作します。|
+|(< or B) and LB/RB |Joint6が動作します。|
+|X|標準IO出力をdo_bitmaskで設定した値に制御します。|
+|A|標準IO出力を0に制御します。|
+|START|非常停止/安全扉開/エラー発生後の状態から復帰します。|
+
 ## 8. トラブルシューティング
 
 エプソン ROS2パッケージでは、弊社が提供するリアルタイム動作指令用クライアントライブラリーを使用して、コントローラー/ロボットに対して指示を行います。そのため、コントローラー/ロボットに対しての指示が失敗した場合、エラーメッセージ、実行が失敗したAPIの関数名、関数の戻り値がROS Log<sup>\*</sup> 出力されます。対処法については、以下を参照してください。  
@@ -498,3 +689,36 @@ GX4-C251Sを標準デモプログラム動作する際のプログラム実行�
 "Epson RC+ 8.0 ステータスコード/エラーコード一覧"
 
 <sup>\*</sup> ROS Logは、～/.ros/logに出力されます。
+
+## 9. Jazzy版MoveItServoをスカラロボットで利用する方へ
+バイナリ配布されているJazzy版MoveItServoでは、[PR#3750](https://github.com/moveit/moveit2/pull/3750)によって、MoveItServoでスカラロボットが適切に動作しません。Jazzy版MoveItServoをスカラロボットで利用する場合には、[エプソン ROS2パッケージを利用するためのLinux PCの環境構築手順](#3-エプソン-ros2パッケージを利用するためのlinux-pcの環境構築手順)に加えて以下の手順を実施してください。  
+
+1. PR#3750の修正が適用されたソースコードをビルドするために必要なパッケージをインストールします。  
+  
+    ```shell-session
+    sudo apt update
+    sudo apt install ros-jazzy-ros-testing
+    ```
+
+2. PR#3750の修正が適用されたソースコードgit cloneします。  
+
+    ```shell-session
+    cd epson-robot-ros2/src
+    git clone --filter=blob:none --no-checkout -b fix-servo-singularity-oob-low-dof https://github.com/EmirataG/moveit2
+    ```
+
+3. MoveItServoのみをビルド対象にするようにチェックアウトします。  
+
+    ```shell-session
+    cd moveit2/
+    git sparse-checkout init --cone
+    git sparse-checkout set moveit_ros/moveit_servo/
+    git checkout
+    ```
+
+4. workspaceをビルドします。  
+
+    ```shell-session
+    cd ~/epson-robot-ros2
+    colcon build
+    ```

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot name="EPSON_C8-C1401SR" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Joint Limits Max(rad) -->
+  <xacro:property name="joint1_limit_max_rad" value="4.18879680766231" />
+  <xacro:property name="joint2_limit_max_rad" value="0.959940853520878" />
+  <xacro:property name="joint3_limit_max_rad" value="3.52556508902854" />
+  <xacro:property name="joint4_limit_max_rad" value="3.4907011145661" />
+  <xacro:property name="joint5_limit_max_rad" value="2.35626639554177" />
+  <xacro:property name="joint6_limit_max_rad" value="9.42477796076938" />
+
+  <!-- Joint Limits Min(rad) -->
+  <xacro:property name="joint1_limit_min_rad" value="-4.18879680766231" />
+  <xacro:property name="joint2_limit_min_rad" value="-2.35621845864215" />
+  <xacro:property name="joint3_limit_min_rad" value="-1.06465084371654" />
+  <xacro:property name="joint4_limit_min_rad" value="-3.4907011145661" />
+  <xacro:property name="joint5_limit_min_rad" value="-2.35626639554177" />
+  <xacro:property name="joint6_limit_min_rad" value="-9.42477796076938" />
+
+  <!-- Speed Limit(rad) -->
+  <xacro:property name="joint1_speed_limit_rad" value="3.48885399302218" />
+  <xacro:property name="joint2_speed_limit_rad" value="2.90888208665721" />
+  <xacro:property name="joint3_speed_limit_rad" value="3.49065850398865" />
+  <xacro:property name="joint4_speed_limit_rad" value="8.37758040957278" />
+  <xacro:property name="joint5_speed_limit_rad" value="7.85398163397448" />
+  <xacro:property name="joint6_speed_limit_rad" value="12.5663706143591" />
+
+  <!-- Effort. 0.0 is enough but robot_state_publisher and move_group require them. -->
+  <xacro:property name="joint1_effort" value="0.0" />
+  <xacro:property name="joint2_effort" value="0.0" />
+  <xacro:property name="joint3_effort" value="0.0" />
+  <xacro:property name="joint4_effort" value="0.0" />
+  <xacro:property name="joint5_effort" value="0.0" />
+  <xacro:property name="joint6_effort" value="0.0" />
+</robot>

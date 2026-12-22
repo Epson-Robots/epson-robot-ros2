@@ -10,13 +10,20 @@ This package provides the following:
 - MoveIt 2 configuration file
 - URDF
 
-You can control an Epson robot using MoveIt 2 and ros2_control.
+You can control an Epson robot using MoveIt 2 or MoveItServo and ros2_control.
 
-Demo programs using MoveIt 2 and ros2_control are also available in this package. Use these demo programs as necessary.
+Demo programs using MoveIt 2 or MoveItServo and ros2_control are also available in this package. Use these demo programs as necessary.
 
 ### 1.1 Precautions
 
 MoveIt 2 and ros2_control are not in the package provided by Epson. Make sure that you fully understand these packages before using this package.
+
+### 1.2 About MoveItServo
+
+Applying a successive speed command to MoveItServo allows you to control robots. This enables you to operate robots according to joystick inputs and sensor inputs. In this package, we offer a function that allows you to operate the robot according to inputs made to MoveItServo. Make sure to prepare the joystick, sensor, and the program that uses these data to create the input (speed command) for MoveItServo on your own. Also, when creating a program, feel free to use the demo program that uses MoveItServo.  
+For customers that will be using the Jazzy version of MoveItServo to control SCARA robots, make sure to read the [#9 For Those Using The Jazzy Version of MoveItServo For SCARA Robots].  
+
+![](./docs/overview_moveitservo.png)
 
 ## 2. Required Equipment
 
@@ -25,14 +32,14 @@ MoveIt 2 and ros2_control are not in the package provided by Epson. Make sure th
     For the robots that can be used, see [Supported Models](#21-supported-models).
 - Epson robot controller
 
-    This package can be used with the RC800 controller (Ver. 8.1.1.0 or higher). Purchase and enable the "Real-time Motion Control" controller option in advance. For details, refer to the following manual.  
+    This package can be used with the RC800-A or RC800-B controller (Ver. 8.1.1.0 or later). Purchase and enable the "Real-time Motion Control" controller option in advance. For details, refer to the following manual.  
     "Epson RC+ 8.0 User's Guide"
 - Windows PC and USB cable
 
     Install Epson RC+ 8.0 and configure the settings to use this package in the controller.
 
     Connect this PC to the controller with the USB cable. The USB Type-B connector is located on the controller side for connecting to the PC.
-- Epson RC+ 8.0 (Ver. 8.1.1.0 or higher)
+- Epson RC+ 8.0 (Ver. 8.1.1.0 or later)
 
     Epson RC+ 8.0 is a Windows application that provides an integrated development environment for Epson robots. You must configure the controller settings to use this package.
 - Linux PC and Ethernet cable
@@ -48,15 +55,15 @@ MoveIt 2 and ros2_control are not in the package provided by Epson. Make sure th
 
 This package is available for the following models. The feature is available if the following version requirements are met.
 
-- ROS2 package: 1.1.0 or higher
-- Client library: 1.1.0 or higher
-- RC800 controller: 8.1.2.0 or higher
+- ROS2 package: 1.1.0 or later
+- Client library: 1.1.0 or later
+- RC800-A or RC800-B controller: 8.1.2.0 or later
 
 For models marked with <sup>*</sup> in the list below, the feature is available if the following version requirements are met.
 
-- ROS2 package: 1.0.0 or higher
-- Client library: 1.0.0 or higher
-- RC800 controller: 8.1.1.0 or higher
+- ROS2 package: 1.0.0 or later
+- Client library: 1.0.0 or later
+- RC800-A or RC800-B controller: 8.1.1.0 or later
 
 **SCARA robot**
 
@@ -71,7 +78,7 @@ For models marked with <sup>*</sup> in the list below, the feature is available 
 |Series|Model|
 |--|--|
 |C8 Series|C8-C901S<sup>\*</sup>, C8-C901SR, C8-C901C, C8-C901CR<br>C8-C1401S<sup>\*</sup>, C8-C1401SR, C8-C1401C, C8-C1401CR|
-|C12 Series|C12-C1401S<sup>\*</sup>,C12-C1401C|
+|C12 Series|C12-C1401S<sup>\*</sup>, C12-C1401C|
 |CX4 Series|CX4-A601S, CX4-A601SR, CX4-A601C, CX4-A601CR|
 |CX7 Series|CX7-A701S, CX7-A701SR, CX7-A701C, CX7-A701CR<br>CX7-A901S, CX7-A901SR, CX7-A901C, CX7-A901CR|
 
@@ -79,9 +86,9 @@ For models marked with <sup>*</sup> in the list below, the feature is available 
 
 The recommended environment for the Linux PC that uses this package are listed below. Operation is not guaranteed on all PCs.
 
-- OS: Ubuntu22.04LTS
-- ROS2 Version: Humble
-- CPU: Intel Core i7 or higher
+- OS: Ubuntu22.04LTS or Ubuntu24.04LTS 
+- ROS2 Version: Humble or Jazzy
+- CPU: Intel Core i7 or later
 - Memory: 16 GB or more
 
 ## 3. Building the Environment on the Linux PC to Use the Epson ROS 2 Package
@@ -100,6 +107,7 @@ This package links the client library specified by the above path. If you change
 
     ```shell-session
     sudo apt install python3-rosdep
+    sudo rosdep init
     ```
 
 3. Clone this package in your home directory with git clone.
@@ -108,20 +116,25 @@ This package links the client library specified by the above path. If you change
     git clone https://github.com/Epson-Robots/epson-robot-ros2.git
     ```
 
-4. Resolve the dependencies.
+4. Resolve the dependencies.  
+    For (ROS2 Distro), specify humble or jazzy based on the ROS2 version you will be using.  
 
     ```shell-session
     sudo apt update
-    rosdep install --ignore-src -y --rosdistro humble --from-paths epson-robot-ros2
+    rosdep update
+    rosdep install --ignore-src -y --rosdistro (ROS2 Distro) --from-paths epson-robot-ros2
     ```
 
-5. Build the workspace.
+5. Build the workspace.  
+    For (ROS2 Distro), specify humble or jazzy based on the ROS2 version you will be using.
 
     ```shell-session
+    source /opt/ros/(ROS2 Distro)/setup.bash
     cd epson-robot-ros2
     colcon build
     source install/setup.sh
     ```
+For those who will be using the Jazzy version of MoveItServo to control SCARA robots, make sure to check the [For Those Using the Jazzy Version of MoveItServo For SCARA Robots](#9-For Those Using the Jazzy Version of MoveItServo For SCARA Robots), and follow the additional procedures.
 
 ## 4. Setting Up the Controller
 
@@ -142,10 +155,18 @@ Follow the steps below for the Linux PC. Complete  before these steps.
 4. Wait until only the "AUTO" LED on the controller is flashing.
 5. Open the ROS 2 workspace installed by this package on the Linux PC in a terminal, and run the following command. The options are listed later. <sup>\*</sup>
 
-    ```shell-session
-    $ ros2 launch epson_robot_bringup epson_robot.launch.py <options>
+    [When Using MoveIt]
     ```
-6. Press Ctrl-C in the opened terminal to stop the ROS 2 node.
+    shell-session
+    $ ros2 launch epson_robot_bringup epson_robot.launch.py <Option>
+    ```
+    [When Using MoveItServo]
+
+    ```
+    shell-session
+    $ ros2 launch epson_robot_bringup epson_robot_moveit_servo.launch.py <Option>
+    ```
+1. Press Ctrl-C in the opened terminal to stop the ROS 2 node.
 
 <sup>\*</sup> Set LD_LIBRARY_PATH and other environment variables so that the client library can be loaded.
 
@@ -175,7 +196,7 @@ Follow the steps below for the Linux PC. Complete  before these steps.
 |password |Specifies the password to establish communications with the controller. |""|
 |buffer_size |Sets the size<sup>\*6</sup> of the buffer for the motion control values to send to the controller. |5|
 |namespace |Specifies the namespace of the topics and services. |epson_robot_control|
-|log_lovel |Specifies the display level of the ROS log. |2|
+|log_level |Specifies the display level of the ROS log. |2|
 
 
 - <sup>\*1</sup> For detailed information on the controller settings, refer to the following manual:  
@@ -186,7 +207,7 @@ Follow the steps below for the Linux PC. Complete  before these steps.
 - <sup>\*5</sup> For details on the security files, see [Information on the Security Files](#6-information-on-the-security-files).
 - <sup>\*6</sup> When you control the robot with this package, the motion control values are first stored in a buffer inside the controller, and then the motion control values in the buffer are read out at each control cycle of the controller to control the robot. You can set the size of that buffer with this option.
 
-An example of starting the ROS 2 node with specified options is shown below:
+An example of starting the ROS 2 node with specified options is shown below. (Example of using MoveIt)
 
 ```shell-session
 $ ros2 launch epson_robot_bringup epson_robot.launch.py rb_model:=GX4-C251S controller_ip:=192.168.0.10 controller_port:=7500 password:=user log_level:=1 weight:=3 inertia:=0.03  eccentricity:=50`
@@ -261,6 +282,9 @@ The namespace specified with namespace in [ROS 2 Node Start Options](#52-ros-2-n
 - Message contents
     - uint8 safeguard
     - uint8 estop
+    - uint8 nstop
+    - uint8 interlock
+    - uint8 safepause
     - uint16 operation_mode
     - uint16 err_num
     - uint16 wrn_num
@@ -305,7 +329,7 @@ When you specify 1 for send_format in [ROS 2 Node Start Options](#52-ros-2-node-
 
 Publish the commands for the standard I/O outputs in 2 bytes from the user program in a worddata message. For example, to control the 4th and 12th bits of the standard I/O outputs, publish 4112, which is the decimal number for "0001 0000 0001 0000."
 
-### 5.4 Steps to Start and Stop Robot Control
+### 5.4 Steps to Start and Stop Robot Control (When Using MoveIt)
 
 **!!!CAUTION!!!**
 
@@ -317,7 +341,7 @@ When moving the robot, you must adjust the maximum angular acceleration and the 
 
 **Maximum Angular Acceleration Equation**
 
-Max_acc'= Mac_acc * (Coef_weight * 0.001) * (Coef_eccentricity * 0.001)  * (Coef_inertia * 0.001) <sup>\*</sup>
+Max_acc'= Max_acc * (Coef_weight * 0.01) * (Coef_eccentricity * 0.01)  * (Coef_inertia * 0.01) <sup>\*</sup>
 
 - Max_acc' = Adjusted maximum angular acceleration
 - Max_acc = Maximum angular acceleration
@@ -329,7 +353,7 @@ Max_acc'= Mac_acc * (Coef_weight * 0.001) * (Coef_eccentricity * 0.001)  * (Coef
 
 **Maximum Velocity Equation**
 
-Max_vel'= Mac_vel * (Coef_weight * 0.001)
+Max_vel'= Max_vel * (Coef_weight * 0.01)
 
 - Max_vel' = Adjusted maximum angular velocity
 - Max_vel = Maximum angular velocity
@@ -400,22 +424,86 @@ To end robot control, perform step 5 in [Starting and Stopping the ROS 2 Node](#
 
 You can also end robot control by using the terminate ROS 2 node in [Service](#531-service) from the user program.
 
-### 5.4.4 Restart Processing After an Exception Occurs
+### 5.5 Procedure to Start and Stop Robot Control (Using MoveItServo)  
 
-To restart robot motion in the user program after an error occurs in the controller, or an emergency stop or the safeguard door opening occurs, set the hardware component provided by Epson to the INACTIVATE state when these exceptions occur. Next, handle the exception that occurred, and set the hardware component to the ACTIVATE state again. Now you can restart robot motion.
+#### 5.5.1 Before Starting Robot Control  
+Follow the procedures in [Before Starting Robot Control](#541-Befpre Starting Robot Control).  
 
-For how to set the hardware component to INACTIVATE/ACTIVATE from the user program, refer to the controller_manager_activate function in the epson_moveit_exception_demo.cpp demo program in this package. The state of the hardware component can also be made to transition using the following command on the command line.
+#### 5.5.2 Start Robot Control  
+Follow steps 1 to 5 in [Start and Stop ROS2 node](Start and Stop #51-ros2 node), and start ROS2 node. You can control using MoveItServo by following the procedure described below.  
 
-**Transitioning to the INACTIVATE state**
+**!!!Warning!!!**  
+***
+Note that the robot operates when you follow this procedure.  
+Also, if the robot operates abnormally because of defects in the user program, press the emergency stop button and stop the robot.  
+For details on the travel distance and the travel time, refer to each robot's manual.<sup>\*</sup>  
+- "Robot Manual - Stopping Time and Stopping Distance at Emergency Stop"
+- "Robot Manual - Stopping Time and Stopping Distance When Safeguard is Open"
+
+<sup>\*</sup>
+
+- The travel distance and travel time differs for each robot. Make sure to check the robot series, load capacity, and arm length and then check the running distance and running time.
+- Check the standard mode graph  
+
+***
+  
+
+[For Humble]  
+|Service name|Service type|Request|
+|--|--|--|
+|/servo_node/start_servo|std_srvs::srv::Trigger|-|
+
+[For Jazzy]
+|Service name|Service type|Request|
+|--|--|--|
+|/servo_node/switch_command_type|moveit_msgs::srv::ServoCommandType|command_type: 0 or 1<sup>\*</sup>|
+
+<sup>\*</sup>  
+0(moveit_msgs::srv::ServoCommandType::Request::JOINT_JOG): Mode to send each joint's speed command.  
+1(moveit_msgs::srv::ServoCommandType::Request::TWIST): Mode to send the speed command of the end effector's linear velocity and angular velocity.  
+In Jazzy, you need to execute this service every time you switch modes.  
+
+After executing the service, publishing the following Topic enables the robot to be controlled using MoveItServo. When the time lapse of the speed command to MoveItServo exceeds 0.1 second, the MoveItServo will be timed out and updated so that each joint will be 0[rad/s]. Make sure to publish the Topic with a time lapse that is shorter than o.1 seconds.  
+
+[When Controlling Using the Speed Command of the End Effector's Linear Velocity and Angular Velocity]
+|Topic name|Message type|Message|
+|--|--|--|
+|/servo_node/delta_twist_cmds|geometry_msgs::msg::TwistStamped|header.stamp:Current time<br> header.frame_id: Reference Coordinate<br> twist.linear.x:Speed command of X direction<br> twist.linear.y:Speed command of Y direction<br> twist.linear.z:Speed command of Z direction<br> twist.angular.x:angular velocity command around the X axis<br> twist.angular.y:angular velocity command around the Y axis<br> twist.angular.z:angular velocity command around the Z axis|
+
+[Control Using the Speed Command of the Linear Velocity and Angular Velocity of the End Effector]
+|Topic name|Message type|Message|
+|--|--|--|
+|/servo_node/delata_joint_cmds|control_msgs/msg/JointJog|header.stamp:Current time<br> joint_names:Joint name of each axis<br> velocities: Speed command of each joint|
+
+### 5.5.3 Stop Robot Control
+Follow the procedure for [Stop Robot Control](#543-Stop Robot Control).
+
+### 5.6 Restart Processing After an Exception Occurs
+
+To resume robot operation after an error occurs in the Controller, an emergency stop occurs, and the safeguard opens, follow the steps described below.
+
+**Transition to the INACTIVE status of hardware component**
 
 ```shell-session
-ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: '', target_state: {id: 2, label: 'inactive'}}"
+ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: 'EPSON_ROBOT', target_state: {id: 2, label: 'inactive'}}"
 ```
 
-**Transitioning to the ACTIVATE state**
+**Transition to the INACTIVE status of joint trajectory controllers**
 
 ```shell-session
-ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: '', target_state: {id: 3, label: 'active'}}"
+ros2 control switch_controllers --deactivate epson_joint_trajectory_controller
+```
+
+**Transitioning to the ACTIVATE state of hardware component**
+
+```shell-session
+ros2 service call /controller_manager/set_hardware_component_state controller_manager_msgs/srv/SetHardwareComponentState "{name: 'EPSON_ROBOT', target_state: {id: 3, label: 'active'}}"
+```
+
+**Transition to the ACTIVATE status of joint trajectory controllers**
+
+```shell-session
+ros2 control switch_controllers --activate epson_joint_trajectory_controller
 ```
 
 **!!!WARNING!!!**
@@ -465,6 +553,8 @@ https://github.com/Epson-Robots/rtmc-client-library/script.git
 
 ## 7. Using the Demo Programs
 
+### 7.1 How to Use the Robot Operation Demo Program (For MoveIt)
+
 This package has two types of demo programs.
 
 - Standard demo: A demo program using MoveIt and ros2_control that moves the robot.
@@ -489,6 +579,101 @@ The demo program start arguments are listed below.
 |vel_factor |Specifies the VelocityScaling Factor to set with the MoveIt API. |1.0|
 |number_cycles |Specifies the number of pick and place cycles. |3.0|
 
+### 7.2 How to Use the Robot Operation's Demo Program (For MoveItServo)
+
+In this package, we have prepared a demo program that allows you to operate robots from a game controller that supports SDL2.  
+
+**!!!Warning!!!**  
+***
+Note that following this procedure will cause the robot to operate using the gamepad.  
+Also, if the robot operates abnormally due to an operational error, press the emergency stop button and stop the robot.  
+For details on the travel distance and travel time, refer to each robot's manual.<sup>\*</sup>  
+- "Robot manual - Stopping Time and Stopping Distance at Emergency Stop"
+- "Robot manual - Stopping Time and Stopping Distance When Safeguard is Open"
+
+<sup>\*</sup>
+
+- The travel distance and travel time differs for each robot. First, check the robot series, load capacity, and arm length, and then check the travel distance and travel time.
+- Check the standard mode graph  
+***
+
+Execute the demo program as described below.  
+The following is an example of when the demo is executed with the setting value of the speed_mode of the start option as 1 (medium speed mode), the deadzone as 0.1, and the do_bitmask as 0.
+
+ ```shell-session
+  ros2 launch epson_robot_demo epson_joystick_teleop_demo.launch.py speed_mode:=1 deadzone:=0.1 do_bitmask:=0
+ ```  
+
+The demo program's startup program is as follows.    
+
+|Item|Description|Default value|
+|--|--|--|
+|speed_mode|This is the robot's operation speed mode. 0 is the low speed mode, 1 is the medium speed mode, and 2 is the high speed mode.|1|
+|deadzone|This is the dead zone of the analog input. For example, when it is 0.1, inputs from -0.1 to 0.1 is truncated.|0.1|
+|do_bitmask<sup>\*1</sup>|This is the control value of the Controller's standard I/O output. Set them in a decimal format. <br> For example, to control the 4th and 12th bits of the standard I/O output, set 4112, which is the decimal number of "0001 0000 0001 0000."<br> |0|
+
+<sup>\*1</sup> Set do_bitmask, and set 1 for send_format in the option when executing the command described in step 5 of [#51-Start and Stop ros2 node] when controlling the standard I/O input.  
+
+**!!!Warning!!!**  
+***
+Note that following this procedure will cause the robot to operate using the gamepad.  
+Also, if the robot operates abnormally due to an operational error, press the emergency stop button and stop the robot.  
+For details on the travel distance and travel time, refer to each robot's manual.<sup>\*</sup>  
+- "Robot manual - Stopping Time and Stopping Distance at Emergency Stop"
+- "Robot manual - Stopping Time and Stopping Distance When Safeguard is Open"
+
+<sup>\*</sup>
+
+- The travel distance and travel time differs for each robot. First, check the robot series, load capacity, and arm length, and then check the travel distance and travel time.
+- Check the standard mode graph
+
+***
+
+The operation procedure for a controller that supports SDL2 is as follows.  
+
+Shoulder Buttons
+
+                    LT                 RT
+                 ┌─────┐           ┌─────┐
+                 │ LB  │           │ RB  │
+                 └─────┘           └─────┘
+
+Controller Layout
+
+        ╭───────────────────────────────╮
+        │      BACK          START      │
+        │                               │
+        │    ○ LS                       │
+        │                       Y       │
+        │                     X   B     │
+        │                       A       │
+        │                               │
+        │        ^                      │
+        │      < + >                    │
+        │        v                      │
+        │                               │
+        │                  ○ RS         │
+        ╰───────────────────────────────╯
+*LS and RS refers to Left joy stick and Right joy stick.    
+
+|Operation|Robot operation|
+|--|--|
+|LS ← →|The robot moves to the X axis direction.|
+|LS ↑ ↓|The robot moves to the Y axis direction.|
+|RS ↑ ↓|The robot moves to the Z axis direction.|
+|RS ← →|The robot moves to the X axis rotation direction.|
+|LT/RT |The robot moves to the Y axis rotation direction.|
+|LB/RB|The robot moves to the Z axis rotation direction.|
+|(< or B) and LS ← →|Joint 1 operates.|
+|(< or B) and LS ↑ ↓|Joint 2 operates.|
+|(< or B) and RS ↑ ↓|Joint 3 operates.|
+|(< or B) and RS ← →|Joint 4 operates.|
+|(< or B) and LT/RT |Joint 5 operates.|
+|(< or B) and LB/RB |Joint 6 operates.|
+|X|Sets the standard I/O output to the value set by do_bitmask.|
+|A|Sets the standard I/O output to 0.|
+|START|Resumes after an emergency stop has occurred, the safeguard has opened, and an error has occurred.|
+
 ## 8. Troubleshooting
 
 The Epson ROS 2 package issues commands to the controller and robot using the client library for real-time motion control provided by Epson. If a command to the controller and robot fails, the error message, name of the API function that failed, and function's return value are output to the ROS log<sup>\*</sup>. For troubleshooting, refer to the following information:  
@@ -498,3 +683,36 @@ If an error occurs in the controller, the error message, error number, additiona
 "Epson RC+ 8.0 Status Code / Error Code List"
 
 <sup>\*</sup> The ROS log is output to ~/.ros/log.
+
+## 9. For Those Using the Jazzy Version of MoveItServo for SCARA Robots
+In a Jazzy version of MoveItServo, which is distributed as a binary, a SCARA robot will not operate correctly due to [PR#3750]. When using the Jazzy version of MoveItServo for a SCARA robot, follow the steps described below in addition to [Procedure to Set Up The Environment for a Linux PC to Use The Epson ROS2 Package] (#3-Procedure to Set Up The Environment for a Linux PC to Use The Epson ROS2 Package).  
+
+1. Install the package that is necessary for building a source code that applied the modifications of PR#3750.  
+  
+    ```shell-session
+    sudo apt update
+    sudo apt install ros-jazzy-ros-testing
+    ```
+
+2. git clone the source code that applied the modifications of PR#3750.  
+
+    ```shell-session
+    cd epson-robot-ros2/src
+    git clone --filter=blob:none --no-checkout -b fix-servo-singularity-oob-low-dof https://github.com/EmirataG/moveit2
+    ```
+
+3. Check out only MoveItServo so that it is the only build target.  
+
+    ```shell-session
+    cd moveit2/
+    git sparse-checkout init --cone
+    git sparse-checkout set moveit_ros/moveit_servo/
+    git checkout
+    ```
+
+4. Build a workspace.  
+
+    ```shell-session
+    cd ~/epson-robot-ros2
+    colcon build
+    ```

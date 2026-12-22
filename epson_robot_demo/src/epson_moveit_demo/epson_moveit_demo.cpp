@@ -121,12 +121,14 @@ void EpsonMoveitDemo::run()
   epson_rb_pointdata=EpsonRBPickPlacePoint_Ptr->LoadPickPlacePoint(rb_model);
   
   moveit::planning_interface::MoveGroupInterface::Plan movePlan;
+  bool result=false;
   int cycle=0;
   
+  //Kawakami Test
   for (cycle = 0; cycle < number_cycles; cycle++)
   {
     //Compute the path to the target pose and execute the motion command
-    bool result=EpsonRBPlanMove(epson_rb_pointdata.home);
+    result=EpsonRBPlanMove(epson_rb_pointdata.home);
     if(!result) break;
 
     result=EpsonRBPlanMove(epson_rb_pointdata.p1_point);
@@ -152,9 +154,9 @@ void EpsonMoveitDemo::run()
 
 void EpsonMoveitDemo::rc_state_subscriber_func(const epson_robot_msgs::msg::RCStatus rcstatus)
 {
-  if(rcstatus.safeguard == RC_SG_OPEN || rcstatus.estop == RC_ESTOP_ON || rcstatus.err_num > RC_NONERR) ExceptionState=true;
+  if(rcstatus.safeguard == epson_rtmc_client::RC_SG_OPEN || rcstatus.estop == epson_rtmc_client::RC_ESTOP_ON || rcstatus.err_num > RC_NONERR || rcstatus.nstop == epson_rtmc_client::RC_NSTOP_ON) ExceptionState=true;
 
-  if((rcstatus.safeguard != RC_SG_OPEN) && (rcstatus.estop != RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR)) ExceptionState=false;
+  if((rcstatus.safeguard != epson_rtmc_client::RC_SG_OPEN) && (rcstatus.estop != epson_rtmc_client::RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR) && (rcstatus.nstop != epson_rtmc_client::RC_NSTOP_ON)) ExceptionState=false;
 
 }
 

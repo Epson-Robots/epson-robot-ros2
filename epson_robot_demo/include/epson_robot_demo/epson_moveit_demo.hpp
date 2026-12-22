@@ -20,7 +20,7 @@
 #include "epson_robot_msgs/msg/rc_status.hpp"
 #include "rtmc/rtmc_definition.h"
 
-#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/move_group_interface/move_group_interface.hpp>
 #include <rclcpp/client.hpp>
 
 using namespace std;
