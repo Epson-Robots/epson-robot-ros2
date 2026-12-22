@@ -16,18 +16,18 @@
         <joint name="j6_joint"/>
     </group>
 
-    <disable_collisions link1="base_link" link2="j1_link" reason="Adjacent"/>
-    <disable_collisions link1="j1_link" link2="j2_link" reason="Adjacent"/>
-    <disable_collisions link1="j1_link" link2="j3_link" reason="Never"/>
-    <disable_collisions link1="j2_link" link2="j3_link" reason="Adjacent"/>
-    <disable_collisions link1="j2_link" link2="j4_link" reason="Never"/>
-    <disable_collisions link1="j2_link" link2="j5_link" reason="Never"/>
-    <disable_collisions link1="j2_link" link2="j6_link" reason="Never"/>
-    <disable_collisions link1="j3_link" link2="j4_link" reason="Adjacent"/>
-    <disable_collisions link1="j3_link" link2="j5_link" reason="Never"/>
-    <disable_collisions link1="j3_link" link2="j6_link" reason="Never"/>
-    <disable_collisions link1="j4_link" link2="j5_link" reason="Adjacent"/>
-    <disable_collisions link1="j4_link" link2="j6_link" reason="Never"/>
-    <disable_collisions link1="j5_link" link2="j6_link" reason="Adjacent"/>
+    <disable_collisions link1="base_link"   link2="j1_link"           reason="Adjacent"/>
+    <disable_collisions link1="j1_link"     link2="j2_link"           reason="Adjacent"/>
+    <disable_collisions link1="j1_link"     link2="j3_link"           reason="Never"/>
+    <disable_collisions link1="j2_link"     link2="j3_link"           reason="Adjacent"/>
+    <disable_collisions link1="j2_link"     link2="j4_link"           reason="Never"/>
+    <disable_collisions link1="j2_link"     link2="j5_link"           reason="Never"/>
+    <disable_collisions link1="j2_link"     link2="j6_link"           reason="Never"/>
+    <disable_collisions link1="j3_link"     link2="j4_link"           reason="Adjacent"/>
+    <disable_collisions link1="j3_link"     link2="j5_link"           reason="Never"/>
+    <disable_collisions link1="j3_link"     link2="j6_link"           reason="Never"/>
+    <disable_collisions link1="j4_link"     link2="j5_link"           reason="Adjacent"/>
+    <disable_collisions link1="j4_link"     link2="j6_link"           reason="Never"/>
+    <disable_collisions link1="j5_link"     link2="j6_link"           reason="Adjacent"/>
 
 </robot>

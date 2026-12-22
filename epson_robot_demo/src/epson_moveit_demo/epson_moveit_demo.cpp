@@ -152,10 +152,9 @@ void EpsonMoveitDemo::run()
 
 void EpsonMoveitDemo::rc_state_subscriber_func(const epson_robot_msgs::msg::RCStatus rcstatus)
 {
-  if(rcstatus.safeguard == RC_SG_OPEN || rcstatus.estop == RC_ESTOP_ON || rcstatus.err_num > RC_NONERR) ExceptionState=true;
+  if(rcstatus.safeguard == RC_SG_OPEN || rcstatus.estop == RC_ESTOP_ON || rcstatus.err_num > RC_NONERR || rcstatus.nstop == RC_NSTOP_ON) ExceptionState=true;
 
-  if((rcstatus.safeguard != RC_SG_OPEN) && (rcstatus.estop != RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR)) ExceptionState=false;
-
+  if((rcstatus.safeguard != RC_SG_OPEN) && (rcstatus.estop != RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR) && (rcstatus.nstop != RC_NSTOP_ON)) ExceptionState=false;
 }
 
 

@@ -1,18 +1,13 @@
 <?xml version="1.0"?>
 <robot name="EPSON_GX4-C251S" xmlns:xacro="http://www.ros.org/wiki/xacro">
-
-<!-- arg model for xacro files -->
-  <xacro:arg name="rb_model" default="GX4-C251S" />
-
 <!-- include xacro -->
-  <xacro:include filename="$(find epson_robot_description)/models/$(arg rb_model)/urdf/epson_robot_property.xacro" />
-  <xacro:include filename="$(find epson_robot_description)/models/$(arg rb_model)/urdf/epson_robot_transmission.xacro" />
-  <xacro:include filename="$(find epson_robot_description)/models/$(arg rb_model)/urdf/epson_robot.ros2_control.xacro" />
+  <xacro:include filename="$(find epson_robot_description)/common/urdf/epson_robot_transmission.xacro" />
+  <xacro:include filename="$(find epson_robot_description)/common/urdf/SCARA/epson_robot_property.xacro" />
+  <xacro:include filename="$(find epson_robot_description)/common/urdf/SCARA/epson_robot.ros2_control.xacro" />
+  <xacro:include filename="$(find epson_robot_description)/models/$(arg rb_model)/urdf/epson_joint_limits.xacro" />
 
 <!-- world link -->
   <link name="world"/>
-
-
 
 <!-- base link -->
   <link name="${BASE_LINK}">
@@ -232,6 +227,5 @@
       velocity="${joint4_speed_limit_rad}"
       effort="${joint4_effort}" />
   </joint>
-
 
 </robot>

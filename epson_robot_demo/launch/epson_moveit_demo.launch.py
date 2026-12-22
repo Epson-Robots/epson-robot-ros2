@@ -97,7 +97,7 @@ def generate_launch_description():
         [PathJoinSubstitution([FindExecutable(name='xacro')]), ' ',
          PathJoinSubstitution([FindPackageShare(description_folder),
                                "models", lc_rb_model, "urdf", xacro_file]), ' ',
-         'model:=', lc_rb_model, ' '])
+         'rb_model:=', lc_rb_model, ' '])
     robot_description = {"robot_description": robot_description_config}
 
     robot_description_semantic_config = launch_ros.descriptions.ParameterValue(

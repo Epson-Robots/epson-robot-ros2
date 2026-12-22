@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<robot name="EPSON_RS6-C552S" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Joint Limits Max(rad) -->
+  <xacro:property name="joint1_limit_max_rad" value="6.28318593029099" />
+  <xacro:property name="joint2_limit_max_rad" value="3.92699081698724" />
+  <!-- J3's unit is meter -->
+  <xacro:property name="joint3_limit_max_meter" value="0" />
+  <xacro:property name="joint4_limit_max_rad" value="12.5663744302317" />
+
+  <!-- Joint Limits Min(rad) -->
+  <xacro:property name="joint1_limit_min_rad" value="-3.14159328523697" />
+  <xacro:property name="joint2_limit_min_rad" value="-3.92699081698724" />
+  <!-- J3's unit is meter -->
+  <xacro:property name="joint3_limit_min_meter" value="-0.200000061035156" />
+  <xacro:property name="joint4_limit_min_rad" value="-12.5663744302317" />
+
+  <!-- Speed Limit(rad) -->
+  <xacro:property name="joint1_speed_limit_rad" value="7.21005341017755" />
+  <xacro:property name="joint2_speed_limit_rad" value="12.5663706143591" />
+  <!-- J3's unit is meter/sec -->
+  <xacro:property name="joint3_speed_limit_meter" value="1.44" />
+  <xacro:property name="joint4_speed_limit_rad" value="62.5192567878565" />
+
+  <!-- Effort. 0.0 is enough but robot_state_publisher and move_group require them. -->
+  <xacro:property name="joint1_effort" value="0.0" />
+  <xacro:property name="joint2_effort" value="0.0" />
+  <xacro:property name="joint3_effort" value="0.0" />
+  <xacro:property name="joint4_effort" value="0.0" />
+</robot>

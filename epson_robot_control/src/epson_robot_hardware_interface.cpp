@@ -25,10 +25,6 @@ namespace epson_robot_control
 
 	EpsonRobotHwIf::EpsonRobotHwIf()
 	{
-		cmd_.assign(num_joints_, 0.0);
-		cmd_.shrink_to_fit();
-		pos_.assign(num_joints_, 0.0);
-		pos_.shrink_to_fit();
 		num_joints_=0;
 		launch_file_pid_=0;
 	}
@@ -40,6 +36,9 @@ namespace epson_robot_control
 	CallbackReturn EpsonRobotHwIf::on_init(const hardware_interface::HardwareInfo& info)
 	{
 		RCLCPP_INFO(logger_, "on_init process starts");
+		if(hardware_interface::SystemInterface::on_init(info) != CallbackReturn::SUCCESS){
+				return CallbackReturn::ERROR;
+		}
 		hw_info_ = info;
 		
 		if(hw_info_.joints.size() > 65535)
@@ -48,6 +47,12 @@ namespace epson_robot_control
 				throw false;
 			}
 		num_joints_ = static_cast<unsigned short>(hw_info_.joints.size());
+		
+		cmd_.assign(JOINTS_MAX, 0.0);
+		cmd_.shrink_to_fit();
+		pos_.assign(JOINTS_MAX, 0.0);
+		pos_.shrink_to_fit();
+
 		int log_level = 10 * stoi(hw_info_.hardware_parameters["log_level"]);
 		rcutils_ret_t util_ret;
 		 util_ret=rcutils_logging_set_logger_level

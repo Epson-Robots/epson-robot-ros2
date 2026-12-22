@@ -22,7 +22,7 @@ import launch_ros.descriptions
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetLaunchConfiguration
 from launch.substitutions import LaunchConfiguration, Command, FindExecutable, PathJoinSubstitution
 from launch.conditions import IfCondition
 from launch import LaunchDescription
@@ -38,9 +38,18 @@ def load_yaml(package_name, file_path):
             return yaml.safe_load(file)
     except EnvironmentError:
         return None
+    
+def decide_rb_series(context):
+    lc_robot_model = LaunchConfiguration("rb_model")
+    robot_model = lc_robot_model.perform(context)
+    if robot_model.startswith("C"):
+        rb_series = "6Axis"
+    else:
+        rb_series = "SCARA"
 
-
-
+    return [
+        SetLaunchConfiguration("rb_series", rb_series)
+    ]
 
 def generate_launch_description():
     """Launch Description generator function. """
@@ -96,13 +105,13 @@ def generate_launch_description():
     declared_arguments.append(
         DeclareLaunchArgument("send_format",
                               default_value="0",
-                              description="In case 1, it is possible to control standard I/O output during robot operation")
+                              description="Case 1: it is possible to control standard I/O output during robot operation")
     )
 
     declared_arguments.append(
         DeclareLaunchArgument("recv_format",
                               default_value="0",
-                              description="In case 1, it is possible to receive standard I/O input during robot operation")
+                              description="Case 1: Receive standard I/O input")
     )
 
     declared_arguments.append(
@@ -206,9 +215,15 @@ def generate_launch_description():
     lc_namespace = LaunchConfiguration("namespace")
     lc_log_level = LaunchConfiguration("log_level")
 
+    declared_arguments.append(
+        OpaqueFunction(function=decide_rb_series)
+    )
+    lc_rb_series = LaunchConfiguration("rb_series")
+
     # Sets parameters  ------------------------------------------------------------------------
     description_folder = "epson_robot_description"
     moveit_config_folder = "epson_robot_moveit_config"
+    ros2_controller_folder = "epson_ros2_controller"
     xacro_file = "epson_robot.urdf.xacro"
     srdf_file = "epson_robot.srdf.xacro"
 
@@ -249,7 +264,7 @@ def generate_launch_description():
             PathJoinSubstitution([FindExecutable(name='xacro')]), ' ',
             PathJoinSubstitution([FindPackageShare(moveit_config_folder),
                                   "models", lc_rb_model,
-                                  'srdf', srdf_file]), ' '
+                                  'srdf', srdf_file]), ' ',
         ]) , value_type=str)
     robot_description_semantic = {"robot_description_semantic": robot_description_semantic_config}
 
@@ -298,8 +313,8 @@ def generate_launch_description():
 
     moveit_controllers = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models',
-            lc_rb_model, "config/moveit_controllers.yaml"
+            FindPackageShare(moveit_config_folder), 'config',
+            lc_rb_series, "moveit_controllers.yaml"
     ])
 
     planning_scene_monitor_parameters = {
@@ -328,7 +343,7 @@ def generate_launch_description():
     # RViz
     rviz_config_file = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models', lc_rb_model, 'rviz', 'view_robot.rviz'
+            FindPackageShare(moveit_config_folder), 'rviz', 'view_robot.rviz'
         ])
     rviz_node = Node(
         package="rviz2",
@@ -358,8 +373,8 @@ def generate_launch_description():
     # ros2_control
     ros2_controllers_path = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models',
-            lc_rb_model, "config/epson_robot_controllers.yaml"
+            FindPackageShare(ros2_controller_folder), 'config',
+            lc_rb_series, "epson_robot_controllers.yaml"
         ])
     ros2_control_node = Node(
         package="controller_manager",
@@ -371,12 +386,13 @@ def generate_launch_description():
         },
     )
 
-     # launch joint state controller
+    # launch joint state broadcast controller
     joint_state_broadcaster_spawner = Node(
         package="controller_manager",
         executable="spawner",
         arguments=["epson_joint_state_broadcaster", "--controller-manager", "/controller_manager"],
     )
+
 
     # launch joint trajectory controller
     robot_controller_spawner = Node(

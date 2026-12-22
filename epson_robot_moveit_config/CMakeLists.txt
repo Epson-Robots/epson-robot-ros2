@@ -8,7 +8,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY models config
+  DIRECTORY models config rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

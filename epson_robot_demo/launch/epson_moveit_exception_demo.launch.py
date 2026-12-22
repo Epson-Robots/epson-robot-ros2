@@ -73,7 +73,7 @@ def generate_launch_description():
 
     demo_moveit_config_yaml_file_path = (
         get_package_share_directory('epson_robot_demo')
-        + '/config/epson_moveit_demo.yaml')
+        + '/config/epson_moveit_except_demo.yaml')
 
     moveit_simple_controllers_yaml = PathJoinSubstitution(
         [FindPackageShare(moveit_config_folder), 'models',
@@ -96,7 +96,7 @@ def generate_launch_description():
         [PathJoinSubstitution([FindExecutable(name='xacro')]), ' ',
          PathJoinSubstitution([FindPackageShare(description_folder),
                                "models", lc_rb_model, "urdf", xacro_file]), ' ',
-         'model:=', lc_rb_model, ' '])
+         'rb_model:=', lc_rb_model, ' '])
     robot_description = {"robot_description": robot_description_config}
 
     robot_description_semantic_config = launch_ros.descriptions.ParameterValue(

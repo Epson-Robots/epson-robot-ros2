@@ -12,6 +12,14 @@ find_package(epson_robot_msgs REQUIRED)
 find_package(controller_manager_msgs REQUIRED)
 find_package(hardware_interface REQUIRED)
 
+find_package(geometry_msgs REQUIRED)
+find_package(control_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
+find_package(lifecycle_msgs REQUIRED)
+
+
 # epson_moveit_demo
 add_executable(
   epson_moveit_demo
@@ -73,6 +81,50 @@ install(TARGETS epson_moveit_exception_demo
 install(
   DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}/
+)
+
+# epson_joystick_teleop_demo
+add_executable(
+  epson_joystick_teleop_demo
+  src/epson_joystick_teleop_demo/demo.cpp
+  src/epson_joystick_teleop_demo/epson_joystick_teleop_demo.cpp
+)
+
+target_include_directories(
+  epson_joystick_teleop_demo
+  PRIVATE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  ~/rtmc-client-library/include
+)
+
+ament_target_dependencies(epson_joystick_teleop_demo
+  rclcpp
+  moveit_ros_planning_interface
+  epson_robot_msgs
+  controller_manager_msgs
+  hardware_interface
+  geometry_msgs
+  control_msgs
+  std_srvs
+  sensor_msgs
+  trajectory_msgs
+  lifecycle_msgs
+)
+
+install(TARGETS epson_joystick_teleop_demo
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(
+  DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}/
+
+)
+
+install(
+  DIRECTORY config
+  DESTINATION share/${PROJECT_NAME}
 )
 
 ament_package()

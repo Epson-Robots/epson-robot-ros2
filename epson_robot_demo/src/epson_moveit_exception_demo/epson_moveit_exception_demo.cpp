@@ -142,11 +142,6 @@ void EpsonMoveitExceptionDemo::run()
     catch(bool)
     {
     
-    //Send the current pose to the JointTrajectoryController to cancel the trajectory
-	  send_current_traj_msg();
-    //Transition the hardware component to the deactivate state
-    controller_manager_activate(false);
-
     do{
 		  timeout_cnt++;
 
@@ -159,6 +154,13 @@ void EpsonMoveitExceptionDemo::run()
 
 	  if(!ExceptionState)
 	  {
+
+      //Transition the hardware component to the deactivate state
+      controller_manager_activate(false);
+
+      //Send the current pose to the JointTrajectoryController to cancel the trajectory
+	    send_current_traj_msg();
+
       //Transition the hardware component to the activate state
 		  controller_manager_activate(true);
 		  cycle += -1;
@@ -182,9 +184,9 @@ void EpsonMoveitExceptionDemo::run()
 
 void EpsonMoveitExceptionDemo::rc_state_subscriber_func(const epson_robot_msgs::msg::RCStatus rcstatus)
 {
-  if(rcstatus.safeguard == RC_SG_OPEN || rcstatus.estop == RC_ESTOP_ON || rcstatus.err_num > RC_NONERR) ExceptionState=true;
+  if(rcstatus.safeguard == RC_SG_OPEN || rcstatus.estop == RC_ESTOP_ON || rcstatus.err_num > RC_NONERR || rcstatus.nstop == RC_NSTOP_ON) ExceptionState=true;
 
-  if((rcstatus.safeguard != RC_SG_OPEN) && (rcstatus.estop != RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR)) ExceptionState=false;
+  if((rcstatus.safeguard != RC_SG_OPEN) && (rcstatus.estop != RC_ESTOP_ON) && (rcstatus.err_num == RC_NONERR) && (rcstatus.nstop != RC_NSTOP_ON)) ExceptionState=false;
 
 }
 
@@ -211,7 +213,7 @@ void EpsonMoveitExceptionDemo::controller_manager_activate(bool active)
 		std::shared_ptr<controller_manager_msgs::srv::SetHardwareComponentState::Request>
 			controller_manager_activate_request =
 			std::make_shared<controller_manager_msgs::srv::SetHardwareComponentState::Request>();
-		controller_manager_activate_request->name = "";
+		controller_manager_activate_request->name = "EPSON_ROBOT";
 		if(true == active){
 			controller_manager_activate_request->target_state.id =
 				lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE;

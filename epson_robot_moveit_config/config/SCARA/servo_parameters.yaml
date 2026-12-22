@@ -1,0 +1,31 @@
+servo_node:
+  ros__parameters:
+    moveit_servo:
+      move_group_name: arm
+      robot_link_command_frame: base_link
+      planning_frame: base_link
+      ee_frame_name: j4_link
+      command_out_topic: /epson_joint_group_velocity_integrator/commands
+      command_out_type: std_msgs/Float64MultiArray
+      publish_period: 0.01
+      scale:
+        linear: 1.0
+        rotational: 1.0
+        joint: 1.0
+      publish_joint_positions: false
+      publish_joint_velocities: true
+      publish_joint_accelerations: false
+      publish_status: true
+      status_topic: /servo_node/status
+      enable_servo: true
+      incoming_command_timeout: 0.1
+      halt_all_joints_in_cartesian_mode: true
+      halt_all_joints_in_joint_mode: true
+      num_outgoing_halt_msgs_to_publish: 4
+      joint_jog_command_in_type: delta
+      scale_joint_position: 1.0
+      use_gazebo: false
+      check_collisions: true
+      lower_singularity_threshold: 50.0
+      hard_stop_singularity_threshold: 75.0
+      joint_limit_margin: 0.0000

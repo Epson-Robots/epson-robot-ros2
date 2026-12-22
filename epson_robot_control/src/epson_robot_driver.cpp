@@ -20,7 +20,7 @@
 namespace epson_robot_control{
 	const rclcpp::Logger logger_ = rclcpp::get_logger("epson_robot_driver");
 
-	EpsonRobotDriver::EpsonRobotDriver() : rc_status{0,0,0,0,0,{0,0,0,""},{0,0,0,""}}, com_property{"",0},com_property_option{"",0,0},sec_property{false,"","","","",""}
+	EpsonRobotDriver::EpsonRobotDriver() : rc_status{0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}}, com_property{"",0},com_property_option{"",0,0},sec_property{false,"","","","",""}
 	{
 
 		rtmc_send_format=0;
@@ -251,7 +251,7 @@ namespace epson_robot_control{
 	short EpsonRobotDriver::Robot_Activate(vector<double>& pcmd_, vector<double>& ppos_)
 	{
 		short ret=0;
-		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
+		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
 
 		Set_SendRecvMode();
 
@@ -317,20 +317,23 @@ namespace epson_robot_control{
 	short EpsonRobotDriver::Robot_Deactivate()
 	{
 		
-		//Disable Real Time Motion Control mode
-		short ret=rtmc_client_->Set_RTMCModeDisable();
-		if(ret != CLIENT_SUCCESS)
+		if(robot_control_flg)
 		{
-			OutputErrLog(ret,"Set_RTMCModeDisable");
-			return ret;
-		}
+			//Disable Real Time Motion Control mode
+			short ret=rtmc_client_->Set_RTMCModeDisable();
+			if(ret != CLIENT_SUCCESS)
+			{
+				OutputErrLog(ret,"Set_RTMCModeDisable");
+				return ret;
+			}
 
-		//De-energize the motor
-		ret=rtmc_client_->MotorOff();
-		if(ret != CLIENT_SUCCESS)
-		{
-			OutputErrLog(ret,"MotorOff");
-			return ret;
+			//De-energize the motor
+			ret=rtmc_client_->MotorOff();
+			if(ret != CLIENT_SUCCESS)
+			{
+				OutputErrLog(ret,"MotorOff");
+				return ret;
+			}
 		}
 
 		return CLIENT_SUCCESS;
@@ -364,7 +367,7 @@ namespace epson_robot_control{
 	bool EpsonRobotDriver::Write_Proc(const vector<double>& cmd_, vector<double>& ppos_)
 	{
 		short ret=0;
-		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
+		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
 
 		if(robot_control_flg)
 		{	
@@ -401,6 +404,9 @@ namespace epson_robot_control{
 
 		msg_rc_status.safeguard=rc_status.safeGuard;
 		msg_rc_status.estop=rc_status.eStop;
+		msg_rc_status.nstop=rc_status.nStop;
+		msg_rc_status.interlock = rc_status.interlock;
+		msg_rc_status.safepause = rc_status.safePause;
 		msg_rc_status.operation_mode=rc_status.operation_mode;
 		msg_rc_status.err_num=rc_status.err_num;
 		msg_rc_status.err_add_info1=rc_status.err_info.add_info1;
@@ -487,6 +493,34 @@ namespace epson_robot_control{
 		    if(rc_status.eStop==RC_ESTOP_OFF) RCLCPP_INFO(logger_, "The emergency stop state of epson robot controller has been released");
 			pub_rcstatus=true;
 		}
+
+		if(rc_status.nStop != temp_rc_status.nStop)
+		{
+			rc_status.nStop = temp_rc_status.nStop;
+
+			if(rc_status.nStop==RC_NSTOP_ON) RCLCPP_WARN(logger_, "Epson robot controller is in a normal stop state");
+			if(rc_status.nStop==RC_NSTOP_OFF) RCLCPP_INFO(logger_, "The Normal stop state of epson robot controller has been released");
+			pub_rcstatus=true;
+		}
+
+		if(rc_status.interlock != temp_rc_status.interlock)
+		{
+			rc_status.interlock = temp_rc_status.interlock;
+
+			if(rc_status.interlock==RC_INTERLOCK_ON) RCLCPP_WARN(logger_, "Epson robot controller is in an interlock state");
+			if(rc_status.interlock==RC_INTERLOCK_OFF) RCLCPP_INFO(logger_, "The interlock state of epson robot controller has been released");
+			 pub_rcstatus=true;
+		}
+
+		if(rc_status.safePause != temp_rc_status.safePause)
+		{
+			rc_status.safePause = temp_rc_status.safePause;
+
+			if(rc_status.safePause==RC_SAFEPAUSE_ON) RCLCPP_WARN(logger_, "Epson robot controller is in a safepause state");
+			if(rc_status.safePause==RC_SAFEPAUSE_OFF) RCLCPP_INFO(logger_, "The safepause state of epson robot controller has been released");
+			pub_rcstatus=true;
+		}
+
 		if(rc_status.operation_mode != temp_rc_status.operation_mode) 
 		{
 			rc_status.operation_mode = temp_rc_status.operation_mode;
@@ -497,6 +531,7 @@ namespace epson_robot_control{
 			pub_rcstatus=true;
 		}
 
+		
 		if(rc_status.err_num != temp_rc_status.err_num) 
 		{
 			rc_status.err_num = temp_rc_status.err_num;
@@ -511,6 +546,7 @@ namespace epson_robot_control{
 
 			pub_rcstatus=true;
 		}
+		
 
 		if(rc_status.wrn_num != temp_rc_status.wrn_num) 
 		{
@@ -818,7 +854,8 @@ namespace epson_robot_control{
 		ret=rtmc_client_->RBCheck(rb_model);
 		if(ret != CLIENT_SUCCESS)
 		{
-			RCLCPP_ERROR(logger_, "The model registered in the controller differs from the robot,RBCheck,CLIENT_ERR");
+			if(ret==CLIENT_ERR) RCLCPP_ERROR(logger_, "The model registered in the controller differs from the robot,RBCheck,CLIENT_ERR");
+			else OutputErrLog(ret,"RBCheck");
 			return ret;
 		}
 
@@ -970,8 +1007,8 @@ namespace epson_robot_control{
 			RCLCPP_ERROR(logger_, "Command execution failed due to an error in epson robot controller,%s,CLIENT_RCERR_STATUS_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_RCESTOP_STATUS_ERR :
-			RCLCPP_ERROR(logger_, "Command execution failed because epson robot controller is in an emergency stop state,%s,CLIENT_RCESTOP_STATUS_ERR",clientapi.c_str());
+			case CLIENT_RCSTOP_STATUS_ERR :
+			RCLCPP_ERROR(logger_, "Command execution failed because epson robot controller is in an emergency stop state or normal stop state,%s,CLIENT_RCSTOP_STATUS_ERR",clientapi.c_str());
 			break;
 
 			case CLIENT_RCSG_STATUS_ERR :
