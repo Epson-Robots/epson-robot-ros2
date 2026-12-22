@@ -25,10 +25,6 @@ namespace epson_robot_control
 
 	EpsonRobotHwIf::EpsonRobotHwIf()
 	{
-		cmd_.assign(num_joints_, 0.0);
-		cmd_.shrink_to_fit();
-		pos_.assign(num_joints_, 0.0);
-		pos_.shrink_to_fit();
 		num_joints_=0;
 		launch_file_pid_=0;
 	}
@@ -37,10 +33,13 @@ namespace epson_robot_control
 		robot_driver_.reset();
 	}
 	
-	CallbackReturn EpsonRobotHwIf::on_init(const hardware_interface::HardwareInfo& info)
+	CallbackReturn EpsonRobotHwIf::on_init(const hardware_interface::HardwareComponentInterfaceParams &params)
 	{
 		RCLCPP_INFO(logger_, "on_init process starts");
-		hw_info_ = info;
+		if (hardware_interface::SystemInterface::on_init(params) != CallbackReturn::SUCCESS){
+				return CallbackReturn::ERROR;
+		};
+		hw_info_ = info_;
 		
 		if(hw_info_.joints.size() > 65535)
 			{
@@ -48,6 +47,12 @@ namespace epson_robot_control
 				throw false;
 			}
 		num_joints_ = static_cast<unsigned short>(hw_info_.joints.size());
+
+		cmd_.assign(MAX_JOINTS, 0.0);
+		cmd_.shrink_to_fit();
+		pos_.assign(MAX_JOINTS, 0.0);
+		pos_.shrink_to_fit();
+
 		int log_level = 10 * stoi(hw_info_.hardware_parameters["log_level"]);
 		rcutils_ret_t util_ret;
 		 util_ret=rcutils_logging_set_logger_level
@@ -75,7 +80,6 @@ namespace epson_robot_control
 			}
 		}
 
-
 		robot_driver_=make_shared<EpsonRobotDriver>();
 
 		if(!robot_driver_->Init(hw_info_))
@@ -96,21 +100,21 @@ namespace epson_robot_control
 
 	std::vector<hardware_interface::StateInterface> EpsonRobotHwIf::export_state_interfaces()
 	{
-		RCLCPP_INFO(logger_, "export_state_interfaceses process starts");
+		RCLCPP_INFO(logger_, "export_state_interfaces process starts");
 		std::vector<hardware_interface::StateInterface> state_interfaces;
 		for (unsigned short i = 0; i < num_joints_; i++) {
 			state_interfaces.emplace_back
 				(hardware_interface::StateInterface
 				 (hw_info_.joints[i].name.c_str(),
 				  hardware_interface::HW_IF_POSITION, &pos_[i]));
-		}
-		RCLCPP_INFO(logger_, "export_state_interfaceses process has completed");
+		}	
+		RCLCPP_INFO(logger_, "export_state_interfaces process has completed");
 		return state_interfaces;
 	}
 
 	std::vector<hardware_interface::CommandInterface> EpsonRobotHwIf::export_command_interfaces()
 	{
-		RCLCPP_INFO(logger_, "export_command_interfaceses process starts");
+		RCLCPP_INFO(logger_, "export_command_interfaces process starts");
 		std::vector<hardware_interface::CommandInterface> command_interfaces;
 		for (unsigned short i = 0; i < num_joints_; i++) {
 			command_interfaces.emplace_back
@@ -118,7 +122,7 @@ namespace epson_robot_control
 				 (hw_info_.joints[i].name.c_str(),
 				  hardware_interface::HW_IF_POSITION, &cmd_[i]));
 		}
-		RCLCPP_INFO(logger_, "export_command_interfaceses process has completed");
+		RCLCPP_INFO(logger_, "export_command_interfaces process has completed");
 		return command_interfaces;
 	}
 	
@@ -133,7 +137,7 @@ namespace epson_robot_control
 		}
 
 		short ret=robot_driver_->Prepare_RB_Activate();
-		if (ret != CLIENT_SUCCESS)
+		if (ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			RCLCPP_FATAL(logger_, "on_configure process failed,Prepare_RB_Activate");
 			terminate_ros_driver();
@@ -151,13 +155,13 @@ namespace epson_robot_control
 		RCLCPP_INFO(logger_, "on_activate process starts");
 
 		short ret = robot_driver_->Robot_Activate(cmd_,pos_);
-		if (ret==CLIENT_COM_ERR || ret==CLIENT_UNDEF_ERR)
+		if (ret==epson_rtmc_client::CLIENT_COM_ERR || ret==epson_rtmc_client::CLIENT_UNDEF_ERR)
 		{
 			RCLCPP_FATAL(logger_, "on_activate process failed");
 			terminate_ros_driver();
 			return CallbackReturn::ERROR;
 		}
-		if(ret != CLIENT_SUCCESS) RCLCPP_ERROR(logger_, "on_activate process failed");
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS) RCLCPP_ERROR(logger_, "on_activate process failed");
 
 		RCLCPP_INFO(logger_, "on_activate process has completed");
 		return CallbackReturn::SUCCESS;
@@ -196,7 +200,7 @@ namespace epson_robot_control
 		RCLCPP_INFO(logger_, "on_deactivate process starts");
 		
 		short ret=robot_driver_->Robot_Deactivate();
-		if (ret==CLIENT_COM_ERR || ret==CLIENT_UNDEF_ERR)
+		if (ret==epson_rtmc_client::CLIENT_COM_ERR || ret==epson_rtmc_client::CLIENT_UNDEF_ERR)
 		{
 			RCLCPP_FATAL(logger_, "on_deactivate process failed");
 			terminate_ros_driver();

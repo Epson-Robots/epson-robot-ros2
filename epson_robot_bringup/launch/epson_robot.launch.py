@@ -22,7 +22,7 @@ import launch_ros.descriptions
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetLaunchConfiguration
 from launch.substitutions import LaunchConfiguration, Command, FindExecutable, PathJoinSubstitution
 from launch.conditions import IfCondition
 from launch import LaunchDescription
@@ -39,8 +39,17 @@ def load_yaml(package_name, file_path):
     except EnvironmentError:
         return None
 
+def decide_rb_series(context):
+    lc_robot_model = LaunchConfiguration("rb_model")
+    robot_model = lc_robot_model.perform(context)
+    if robot_model.startswith("C"):
+        rb_series = "6Axis"
+    else:
+        rb_series = "SCARA"
 
-
+    return [
+        SetLaunchConfiguration("rb_series", rb_series)
+    ]
 
 def generate_launch_description():
     """Launch Description generator function. """
@@ -206,9 +215,15 @@ def generate_launch_description():
     lc_namespace = LaunchConfiguration("namespace")
     lc_log_level = LaunchConfiguration("log_level")
 
+    declared_arguments.append(
+        OpaqueFunction(function=decide_rb_series)
+    )
+    lc_rb_series = LaunchConfiguration("rb_series")
+
     # Sets parameters  ------------------------------------------------------------------------
     description_folder = "epson_robot_description"
     moveit_config_folder = "epson_robot_moveit_config"
+    ros2_controller_folder = "epson_ros2_controller"
     xacro_file = "epson_robot.urdf.xacro"
     srdf_file = "epson_robot.srdf.xacro"
 
@@ -263,26 +278,35 @@ def generate_launch_description():
             lc_rb_model, "config/joint_limits.yaml"
     ])
 
-    request_adpters = """default_planner_request_adapters/AddTimeOptimalParameterization \
-    default_planner_request_adapters/ResolveConstraintFrames default_planner_request_adapters/FixWorkspaceBounds \
-    default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision \
-    default_planner_request_adapters/FixStartStatePathConstraints"""
+    request_adapters = [
+        "default_planning_request_adapters/ResolveConstraintFrames",
+        "default_planning_request_adapters/ValidateWorkspaceBounds",
+        "default_planning_request_adapters/CheckStartStateBounds",
+        "default_planning_request_adapters/CheckStartStateCollision",
+    ]
+    response_adapters = [
+        "default_planning_response_adapters/AddTimeOptimalParameterization",
+        "default_planning_response_adapters/ValidateSolution",
+        "default_planning_response_adapters/DisplayMotionPath",
+    ]
 
     resample_dt = 0.002
     planning_pipeline_config = {
     "default_planning_pipeline": "ompl",
     "planning_pipelines": ["ompl", "chomp"],
     "ompl": {
-        "planning_plugin": "ompl_interface/OMPLPlanner",
-        "request_adapters": request_adpters,
+        "planning_plugins": ["ompl_interface/OMPLPlanner"],
+        "request_adapters": request_adapters,
+        "response_adapters": response_adapters,
         "start_state_max_bounds_error": 0.1,
-        "resample_dt": resample_dt,
+        "totg": {"resample_dt": resample_dt,},
     },
     "chomp": {
-       "planning_plugin": "chomp_interface/CHOMPPlanner",
-        "request_adapters": request_adpters,
+        "planning_plugins": ["chomp_interface/CHOMPPlanner"],
+        "request_adapters": request_adapters,
+        "response_adapters": response_adapters,
         "start_state_max_bounds_error": 0.1,
-        "resample_dt": resample_dt,
+        "totg": {"resample_dt": resample_dt,},
     }
     }
 
@@ -298,8 +322,8 @@ def generate_launch_description():
 
     moveit_controllers = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models',
-            lc_rb_model, "config/moveit_controllers.yaml"
+            FindPackageShare(moveit_config_folder), 'config',
+            lc_rb_series, "moveit_controllers.yaml"
     ])
 
     planning_scene_monitor_parameters = {
@@ -328,7 +352,7 @@ def generate_launch_description():
     # RViz
     rviz_config_file = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models', lc_rb_model, 'rviz', 'view_robot.rviz'
+            FindPackageShare(moveit_config_folder), 'rviz', 'view_robot.rviz'
         ])
     rviz_node = Node(
         package="rviz2",
@@ -358,20 +382,21 @@ def generate_launch_description():
     # ros2_control
     ros2_controllers_path = PathJoinSubstitution(
         [
-            FindPackageShare(moveit_config_folder), 'models',
-            lc_rb_model, "config/epson_robot_controllers.yaml"
+            FindPackageShare(ros2_controller_folder), 'config',
+            lc_rb_series, "epson_robot_controllers.yaml"
         ])
     ros2_control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
         parameters=[robot_description, ros2_controllers_path],
+        arguments=["--ros-args", "--log-level", "controller_manager:=error"],
         output={
             "stdout": "screen",
             "stderr": "screen",
         },
     )
 
-     # launch joint state controller
+    # launch joint state broadcast controller
     joint_state_broadcaster_spawner = Node(
         package="controller_manager",
         executable="spawner",

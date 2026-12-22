@@ -20,7 +20,7 @@
 namespace epson_robot_control{
 	const rclcpp::Logger logger_ = rclcpp::get_logger("epson_robot_driver");
 
-	EpsonRobotDriver::EpsonRobotDriver() : rc_status{0,0,0,0,0,{0,0,0,""},{0,0,0,""}}, com_property{"",0},com_property_option{"",0,0},sec_property{false,"","","","",""}
+	EpsonRobotDriver::EpsonRobotDriver() : rc_status{0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}}, com_property{"",0},com_property_option{"",0,0},sec_property{false,"","","","",""}
 	{
 
 		rtmc_send_format=0;
@@ -203,7 +203,7 @@ namespace epson_robot_control{
 
 		//Apply the communication settings for Real Time Motion Control provided as arguments.
 		ret=rtmc_client_->Set_ComProperty(com_property,com_property_option);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_ComProperty");
 			return false;
@@ -211,7 +211,7 @@ namespace epson_robot_control{
 
 		//Apply the secure communication settings for Real Time Motion Control provided as arguments.
 		ret=rtmc_client_->Set_SecProperty(sec_property);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_SecProperty");
 			return false;
@@ -219,7 +219,7 @@ namespace epson_robot_control{
 
 		//Establish communication with the controller.
 		ret=rtmc_client_->RTMC_Connect(password);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"RTMC_Connect");
 			return false;
@@ -236,10 +236,10 @@ namespace epson_robot_control{
 
 		//Terminate communication with the controller.
 		ret=rtmc_client_->RTMC_DisConnect();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"RTMC_DisConnect");
-			if(ret==CLIENT_ERR) 
+			if(ret==epson_rtmc_client::CLIENT_ERR) 
 			{
 			 RCLCPP_FATAL(logger_, "The Connection to epson robot controller was forcibly terminated");
 			}
@@ -251,13 +251,13 @@ namespace epson_robot_control{
 	short EpsonRobotDriver::Robot_Activate(vector<double>& pcmd_, vector<double>& ppos_)
 	{
 		short ret=0;
-		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
+		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
 
 		Set_SendRecvMode();
 
 		//Reset the controller error, emergency stop state, and safety door open state.
 		ret=rtmc_client_->Reset();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Reset");
 			return ret;
@@ -265,7 +265,7 @@ namespace epson_robot_control{
 
 		//Retrieve the current joint angles of the robot
 		ret=Wrap_Get_CurrentJA(pcmd_,ppos_);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Get_CurrentJA");
 			return ret;
@@ -273,7 +273,7 @@ namespace epson_robot_control{
 
 		//Retrieve the current status of the robot controller
 		ret=rtmc_client_->Get_RCStatus(temp_rc_status);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Get_RCStatus");
 			return ret;
@@ -282,7 +282,7 @@ namespace epson_robot_control{
 
 		//Energize the motor.
 		ret=rtmc_client_->MotorOn();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"MotorOn");
 			return ret;
@@ -290,7 +290,7 @@ namespace epson_robot_control{
 
 		//Set the robot's power mode to High
 		ret=rtmc_client_->PowerHigh();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"PowerHigh");
 			return ret;
@@ -298,7 +298,7 @@ namespace epson_robot_control{
 
 		//Enable Real Time Motion Control mode
 		ret=rtmc_client_->Set_RTMCModeEnable();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_RTMCModeEnable");
 			return ret;
@@ -309,31 +309,33 @@ namespace epson_robot_control{
 
 		
 
-	return CLIENT_SUCCESS;	
+	return epson_rtmc_client::CLIENT_SUCCESS;	
 		
 	}
 
 	
 	short EpsonRobotDriver::Robot_Deactivate()
 	{
-		
-		//Disable Real Time Motion Control mode
-		short ret=rtmc_client_->Set_RTMCModeDisable();
-		if(ret != CLIENT_SUCCESS)
+		if(robot_control_flg)
 		{
-			OutputErrLog(ret,"Set_RTMCModeDisable");
-			return ret;
+			//Disable Real Time Motion Control mode
+			short ret=rtmc_client_->Set_RTMCModeDisable();
+			if(ret != epson_rtmc_client::CLIENT_SUCCESS)
+			{
+				OutputErrLog(ret,"Set_RTMCModeDisable");
+				return ret;
+			}
+
+			//De-energize the motor
+			ret=rtmc_client_->MotorOff();
+			if(ret != epson_rtmc_client::CLIENT_SUCCESS)
+			{
+				OutputErrLog(ret,"MotorOff");
+				return ret;
+			}
 		}
 
-		//De-energize the motor
-		ret=rtmc_client_->MotorOff();
-		if(ret != CLIENT_SUCCESS)
-		{
-			OutputErrLog(ret,"MotorOff");
-			return ret;
-		}
-
-		return CLIENT_SUCCESS;
+		return epson_rtmc_client::CLIENT_SUCCESS;
 			
 	}
 
@@ -344,17 +346,17 @@ namespace epson_robot_control{
 
 			//Retrieve the current status of the robot controller
 			short ret=Wrap_Get_CurrentJA(pcmd_,ppos_);
-			if(ret != CLIENT_SUCCESS)
+			if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 			{
 				if(NeedOutputErrLog_forGetCurrentJA) OutputErrLog(ret,"Get_CurrentJA");
-				if(ret != CLIENT_RTMC_MODE_ERR) return false;
+				if(ret != epson_rtmc_client::CLIENT_RTMC_MODE_ERR) return false;
 				NeedOutputErrLog_forGetCurrentJA=false;
 			}
 			
 		}
 
 		//Publish the status of standard I/O inputs to the user
-		if(rtmc_recv_format == RTMC_RECV_FORMAT_RB_DI) digital_input_common_publisher_func();
+		if(rtmc_recv_format == epson_rtmc_client::RTMC_RECV_FORMAT_RB_DI) digital_input_common_publisher_func();
 		if(ExecTerminateProcess) return false;
 
 		return true;	
@@ -364,18 +366,18 @@ namespace epson_robot_control{
 	bool EpsonRobotDriver::Write_Proc(const vector<double>& cmd_, vector<double>& ppos_)
 	{
 		short ret=0;
-		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
+		epson_rtmc_client::RCSTATUS temp_rc_status={0,0,0,0,0,0,0,0,{0,0,0,""},{0,0,0,""}};
 
 		if(robot_control_flg)
 		{	
 			//Send motion command values to each joint and retrieve the current joint angles of the robot.
 			ret=Wrap_Exec_RTMC(cmd_, ppos_);
-			if(ret != CLIENT_SUCCESS)
+			if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 			{
 				OutputErrLog(ret,"Exec_RTMC");
 				robot_control_flg=false;
 
-				if(ret == CLIENT_COM_ERR || ret == CLIENT_UNDEF_ERR ) return false;
+				if(ret == epson_rtmc_client::CLIENT_COM_ERR || ret == epson_rtmc_client::CLIENT_UNDEF_ERR ) return false;
 
 			}
 			
@@ -383,7 +385,7 @@ namespace epson_robot_control{
 
 		//Retrieve the current status of the robot controller
 		ret=rtmc_client_->Get_RCStatus(temp_rc_status);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Get_RCStatus");
 			return false;
@@ -401,6 +403,9 @@ namespace epson_robot_control{
 
 		msg_rc_status.safeguard=rc_status.safeGuard;
 		msg_rc_status.estop=rc_status.eStop;
+		msg_rc_status.nstop=rc_status.nStop;
+		msg_rc_status.interlock = rc_status.interlock;
+		msg_rc_status.safepause = rc_status.safePause;
 		msg_rc_status.operation_mode=rc_status.operation_mode;
 		msg_rc_status.err_num=rc_status.err_num;
 		msg_rc_status.err_add_info1=rc_status.err_info.add_info1;
@@ -447,13 +452,13 @@ namespace epson_robot_control{
 
 	void EpsonRobotDriver::digital_output_common_subscriber_func(const epson_robot_msgs::msg::DigitalOutputCommon do_msg)
 	{
-		if(rtmc_send_format == RTMC_SEND_FORMAT_RB_DO)
+		if(rtmc_send_format == epson_rtmc_client::RTMC_SEND_FORMAT_RB_DO)
 		{
 			if(!robot_control_flg){
 
 				//Control standard I/O output using a 2-byte specification.
 				short ret=rtmc_client_->Set_DigitalOutput_Word(do_msg.worddata);
-				if(ret != CLIENT_SUCCESS)
+				if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 				{
 					OutputErrLog(ret,"Set_DigitalOutput_Word");
 				}
@@ -474,8 +479,8 @@ namespace epson_robot_control{
 		{
 		   rc_status.safeGuard = temp_rc_status.safeGuard;
 
-		   if(rc_status.safeGuard==RC_SG_OPEN) RCLCPP_WARN(logger_, "Safe Gurad is in an OPEN state");
-		   if(rc_status.safeGuard==RC_SG_CLOSE) RCLCPP_INFO(logger_, "Safe Gurad is in an CLOSED state");
+		   if(rc_status.safeGuard==epson_rtmc_client::RC_SG_OPEN) RCLCPP_WARN(logger_, "Safe Gurad is in an OPEN state");
+		   if(rc_status.safeGuard==epson_rtmc_client::RC_SG_CLOSE) RCLCPP_INFO(logger_, "Safe Gurad is in an CLOSED state");
 		   pub_rcstatus=true;
 
 		}
@@ -483,17 +488,46 @@ namespace epson_robot_control{
 		{
 			rc_status.eStop = temp_rc_status.eStop;
 
-			if(rc_status.eStop==RC_ESTOP_ON) RCLCPP_WARN(logger_, "Epson robot controller is in an emergency stop state");
-		    if(rc_status.eStop==RC_ESTOP_OFF) RCLCPP_INFO(logger_, "The emergency stop state of epson robot controller has been released");
+			if(rc_status.eStop==epson_rtmc_client::RC_ESTOP_ON) RCLCPP_WARN(logger_, "Epson robot controller is in an emergency stop state");
+		    if(rc_status.eStop==epson_rtmc_client::RC_ESTOP_OFF) RCLCPP_INFO(logger_, "The emergency stop state of epson robot controller has been released");
 			pub_rcstatus=true;
 		}
+
+		
+		if(rc_status.nStop != temp_rc_status.nStop)
+		{
+			rc_status.nStop = temp_rc_status.nStop;
+
+			if(rc_status.nStop==epson_rtmc_client::RC_NSTOP_ON) RCLCPP_WARN(logger_, "Epson robot controller is in a normal stop state");
+			if(rc_status.nStop==epson_rtmc_client::RC_NSTOP_OFF) RCLCPP_INFO(logger_, "The Normal stop state of epson robot controller has been released");
+			pub_rcstatus=true;
+		}
+
+		if(rc_status.interlock != temp_rc_status.interlock)
+		{
+			rc_status.interlock = temp_rc_status.interlock;
+
+			if(rc_status.interlock==epson_rtmc_client::RC_INTERLOCK_ON) RCLCPP_WARN(logger_, "Epson robot controller is in an interlock state");
+			if(rc_status.interlock==epson_rtmc_client::RC_INTERLOCK_OFF) RCLCPP_INFO(logger_, "The interlock state of epson robot controller has been released");
+			pub_rcstatus=true;
+		}
+
+		if(rc_status.safePause != temp_rc_status.safePause)
+		{
+			rc_status.safePause = temp_rc_status.safePause;
+
+			if(rc_status.safePause==epson_rtmc_client::RC_SAFEPAUSE_ON) RCLCPP_WARN(logger_, "Epson robot controller is in a safepause state");
+			if(rc_status.safePause==epson_rtmc_client::RC_SAFEPAUSE_OFF) RCLCPP_INFO(logger_, "The safepause state of epson robot controller has been released");
+			pub_rcstatus=true;
+		}
+
 		if(rc_status.operation_mode != temp_rc_status.operation_mode) 
 		{
 			rc_status.operation_mode = temp_rc_status.operation_mode;
 
-			if(rc_status.operation_mode == RC_OPERATION_MODE_Auto) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Auto mode");
-			if(rc_status.operation_mode == RC_OPERATION_MODE_Program) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Program mode");
-			if(rc_status.operation_mode == RC_OPERATION_MODE_Teach) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Teach mode");
+			if(rc_status.operation_mode == epson_rtmc_client::RC_OPERATION_MODE_Auto) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Auto mode");
+			if(rc_status.operation_mode == epson_rtmc_client::RC_OPERATION_MODE_Program) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Program mode");
+			if(rc_status.operation_mode == epson_rtmc_client::RC_OPERATION_MODE_Teach) RCLCPP_WARN(logger_, "Epson robot controller's operation mode is set to Teach mode");
 			pub_rcstatus=true;
 		}
 
@@ -541,24 +575,24 @@ namespace epson_robot_control{
 		short ret=0;
 		//Disable real-time motion command control mode
 		ret=rtmc_client_->Set_RTMCModeDisable();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_RTMCModeDisable");
 		}
 
 		//De-energize the motor
 		ret=rtmc_client_->MotorOff();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"MotorOff");
 		}
 
 		//Disconnect from the controller
 		ret=rtmc_client_->RTMC_DisConnect();
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"RTMC_DISConnect");
-			if(ret==CLIENT_ERR)  RCLCPP_FATAL(logger_, "The Connection to epson robot controller was forcibly terminated");
+			if(ret==epson_rtmc_client::CLIENT_ERR)  RCLCPP_FATAL(logger_, "The Connection to epson robot controller was forcibly terminated");
 		}
 
 		return; // Use "return" here. Don't use "exit()" to proceed process in caller function.
@@ -579,235 +613,227 @@ namespace epson_robot_control{
 	{
 		node_ = rclcpp::Node::make_shared(epson_service_topic_name);
 		
-			
-				RBCheck_service_ =
-				node_->create_service<epson_robot_msgs::srv::RBCheck>
-				(epson_service_topic_name+"/rb_check",
-				std::bind(&EpsonRobotDriver::RBCheck_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
+		RBCheck_service_ =
+		node_->create_service<epson_robot_msgs::srv::RBCheck>
+		(epson_service_topic_name+"/rb_check",
+		std::bind(&EpsonRobotDriver::RBCheck_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
 
+		RBCheckResult_service_ =
+		node_->create_service<epson_robot_msgs::srv::RBCheckResult>
+		(epson_service_topic_name+"/rb_check_result",
+		std::bind(&EpsonRobotDriver::RBCheckResult_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_RBModel_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetRBModel>
+		(epson_service_topic_name+"/get_rb_model",
+		std::bind(&EpsonRobotDriver::Get_RBModel_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
+
+		Set_RTMCSendFormat_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetRTMCSendFormat>
+		(epson_service_topic_name+"/set_rtmc_send_format",
+		std::bind(&EpsonRobotDriver::Set_RTMCSendFormat_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_RTMCSendFormat_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetRTMCSendFormat>
+		(epson_service_topic_name+"/get_rtmc_send_format",
+		std::bind(&EpsonRobotDriver::Get_RTMCSendFormat_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
+
+		Set_RTMCRecvFormat_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetRTMCRecvFormat>
+		(epson_service_topic_name+"/set_rtmc_recv_format",
+		std::bind(&EpsonRobotDriver::Set_RTMCRecvFormat_service_bound_func,
+				this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_RTMCRecvFormat_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetRTMCRecvFormat>
+		(epson_service_topic_name+"/get_rtmc_recv_format",
+			std::bind(&EpsonRobotDriver::Get_RTMCRecvFormat_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 		
-				RBCheckResult_service_ =
-				node_->create_service<epson_robot_msgs::srv::RBCheckResult>
-				(epson_service_topic_name+"/rb_check_result",
-				std::bind(&EpsonRobotDriver::RBCheckResult_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
+		MotorOn_service_ =
+		node_->create_service<epson_robot_msgs::srv::MotorOn>
+		(epson_service_topic_name+"/motor_on",
+			std::bind(&EpsonRobotDriver::MotorOn_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+		
+		MotorOff_service_ =
+		node_->create_service<epson_robot_msgs::srv::MotorOff>
+		(epson_service_topic_name+"/motor_off",
+			std::bind(&EpsonRobotDriver::MotorOff_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-				Get_RBModel_service_ =
-				node_->create_service<epson_robot_msgs::srv::GetRBModel>
-				(epson_service_topic_name+"/get_rb_model",
-				std::bind(&EpsonRobotDriver::Get_RBModel_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
+		Get_MotorStatus_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetMotorStatus>
+		(epson_service_topic_name+"/get_motor_status",
+			std::bind(&EpsonRobotDriver::Get_MotorStatus_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+	
+		PowerHigh_service_ =
+		node_->create_service<epson_robot_msgs::srv::PowerHigh>
+		(epson_service_topic_name+"/power_high",
+			std::bind(&EpsonRobotDriver::PowerHigh_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-				Set_RTMCSendFormat_service_ =
-				node_->create_service<epson_robot_msgs::srv::SetRTMCSendFormat>
-				(epson_service_topic_name+"/set_rtmc_send_format",
-				std::bind(&EpsonRobotDriver::Set_RTMCSendFormat_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
+		PowerLow_service_ =
+		node_->create_service<epson_robot_msgs::srv::PowerLow>
+		(epson_service_topic_name+"/power_low",
+			std::bind(&EpsonRobotDriver::PowerLow_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-				Get_RTMCSendFormat_service_ =
-				node_->create_service<epson_robot_msgs::srv::GetRTMCSendFormat>
-				(epson_service_topic_name+"/get_rtmc_send_format",
-				std::bind(&EpsonRobotDriver::Get_RTMCSendFormat_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
-
-				Set_RTMCRecvFormat_service_ =
-				node_->create_service<epson_robot_msgs::srv::SetRTMCRecvFormat>
-				(epson_service_topic_name+"/set_rtmc_recv_format",
-				std::bind(&EpsonRobotDriver::Set_RTMCRecvFormat_service_bound_func,
-						this, std::placeholders::_1, std::placeholders::_2));
-			
-
-			Get_RTMCRecvFormat_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetRTMCRecvFormat>
-			(epson_service_topic_name+"/get_rtmc_recv_format",
-			 std::bind(&EpsonRobotDriver::Get_RTMCRecvFormat_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-			
-			MotorOn_service_ =
-			node_->create_service<epson_robot_msgs::srv::MotorOn>
-			(epson_service_topic_name+"/motor_on",
-			 std::bind(&EpsonRobotDriver::MotorOn_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-			
-			MotorOff_service_ =
-			node_->create_service<epson_robot_msgs::srv::MotorOff>
-			(epson_service_topic_name+"/motor_off",
-			 std::bind(&EpsonRobotDriver::MotorOff_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_MotorStatus_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetMotorStatus>
-			(epson_service_topic_name+"/get_motor_status",
-			 std::bind(&EpsonRobotDriver::Get_MotorStatus_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-	   
-			PowerHigh_service_ =
-			node_->create_service<epson_robot_msgs::srv::PowerHigh>
-			(epson_service_topic_name+"/power_high",
-			 std::bind(&EpsonRobotDriver::PowerHigh_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			PowerLow_service_ =
-			node_->create_service<epson_robot_msgs::srv::PowerLow>
-			(epson_service_topic_name+"/power_low",
-			 std::bind(&EpsonRobotDriver::PowerLow_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
- 
-			Get_PowerMode_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetPowerMode>
-			(epson_service_topic_name+"/get_power_mode",
-			 std::bind(&EpsonRobotDriver::Get_PowerMode_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
+		Get_PowerMode_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetPowerMode>
+		(epson_service_topic_name+"/get_power_mode",
+			std::bind(&EpsonRobotDriver::Get_PowerMode_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
 
-			Set_RTMCModeEnable_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetRTMCModeEnable>
-			(epson_service_topic_name+"/set_rtmc_mode_enable",
-			 std::bind(&EpsonRobotDriver::Set_RTMCModeEnable_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
+		Set_RTMCModeEnable_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetRTMCModeEnable>
+		(epson_service_topic_name+"/set_rtmc_mode_enable",
+			std::bind(&EpsonRobotDriver::Set_RTMCModeEnable_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-			Set_RTMCModeDisable_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetRTMCModeDisable>
-			(epson_service_topic_name+"/set_rtmc_mode_disable",
-			 std::bind(&EpsonRobotDriver::Set_RTMCModeDisable_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
+		Set_RTMCModeDisable_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetRTMCModeDisable>
+		(epson_service_topic_name+"/set_rtmc_mode_disable",
+			std::bind(&EpsonRobotDriver::Set_RTMCModeDisable_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-			Get_RTMCMode_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetRTMCMode>
-			(epson_service_topic_name+"/get_rtmc_mode",
-			 std::bind(&EpsonRobotDriver::Get_RTMCMode_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
+		Get_RTMCMode_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetRTMCMode>
+		(epson_service_topic_name+"/get_rtmc_mode",
+			std::bind(&EpsonRobotDriver::Get_RTMCMode_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-			Get_CurrentJA_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetCurrentJA>
-			(epson_service_topic_name+"/get_current_ja",
-			 std::bind(&EpsonRobotDriver::Get_CurrentJA_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-		    Reset_service_ =
-			node_->create_service<epson_robot_msgs::srv::Reset>
-			(epson_service_topic_name+"/reset",
-			 std::bind(&EpsonRobotDriver::Reset_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Set_DigitalOutput_Bit_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetDigitalOutputBit>
-			(epson_service_topic_name+"/set_digital_output_bit",
-			 std::bind(&EpsonRobotDriver::Set_DigitalOutput_Bit_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Set_DigitalOutput_Byte_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetDigitalOutputByte>
-			(epson_service_topic_name+"/set_digital_output_byte",
-			 std::bind(&EpsonRobotDriver::Set_DigitalOutput_Byte_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-			
-			Get_DigitalOutput_Bit_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalOutputBit>
-			(epson_service_topic_name+"/get_digital_output_bit",
-			 std::bind(&EpsonRobotDriver::Get_DigitalOutput_Bit_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_DigitalOutput_Byte_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalOutputByte>
-			(epson_service_topic_name+"/get_digital_output_byte",
-			 std::bind(&EpsonRobotDriver::Get_DigitalOutput_Byte_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_DigitalOutput_Word_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalOutputWord>
-			(epson_service_topic_name+"/get_digital_output_word",
-			 std::bind(&EpsonRobotDriver::Get_DigitalOutput_Word_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_DigitalInput_Bit_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalInputBit>
-			(epson_service_topic_name+"/get_digital_input_bit",
-			 std::bind(&EpsonRobotDriver::Get_DigitalInput_Bit_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_DigitalInput_Byte_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalInputByte>
-			(epson_service_topic_name+"/get_digital_input_byte",
-			 std::bind(&EpsonRobotDriver::Get_DigitalInput_Byte_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_DigitalInput_Word_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetDigitalInputWord>
-			(epson_service_topic_name+"/get_digital_input_word",
-			 std::bind(&EpsonRobotDriver::Get_DigitalInput_Word_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Terminate_service_ =
-			node_->create_service<epson_robot_msgs::srv::Terminate>
-			(epson_service_topic_name+"/terminate",
-			 std::bind(&EpsonRobotDriver::Terminate_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-			
-			Set_Weight_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetWeight>
-			(epson_service_topic_name+"/set_weight",
-			 std::bind(&EpsonRobotDriver::Set_Weight_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_Weight_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetWeight>
-			(epson_service_topic_name+"/get_weight",
-			 std::bind(&EpsonRobotDriver::Get_Weight_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Set_Inertia_service_ =
-			node_->create_service<epson_robot_msgs::srv::SetInertia>
-			(epson_service_topic_name+"/set_inertia",
-			 std::bind(&EpsonRobotDriver::Set_Inertia_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-					   	
-			Get_Inertia_service_ =
-			node_->create_service<epson_robot_msgs::srv::GetInertia>
-			(epson_service_topic_name+"/get_inertia",
-			 std::bind(&EpsonRobotDriver::Get_Inertia_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Set_Eccentricity_service_	= 
-			node_->create_service<epson_robot_msgs::srv::SetEccentricity>
-			(epson_service_topic_name+"/set_eccentricity",
-			 std::bind(&EpsonRobotDriver::Set_Eccentricity_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_Eccentricity_service_	= 
-			node_->create_service<epson_robot_msgs::srv::GetEccentricity>
-			(epson_service_topic_name+"/get_eccentricity",
-			 std::bind(&EpsonRobotDriver::Get_Eccentricity_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Set_BufferSize_service_	= 
-			node_->create_service<epson_robot_msgs::srv::SetBufferSize>
-			(epson_service_topic_name+"/set_buffer_size",
-			 std::bind(&EpsonRobotDriver::Set_BufferSize_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
-
-			Get_BufferSize_service_	= 
-			node_->create_service<epson_robot_msgs::srv::GetBufferSize>
-			(epson_service_topic_name+"/get_buffer_size",
-			 std::bind(&EpsonRobotDriver::Get_BufferSize_service_bound_func,
-					   this, std::placeholders::_1, std::placeholders::_2));
+		Get_CurrentJA_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetCurrentJA>
+		(epson_service_topic_name+"/get_current_ja",
+			std::bind(&EpsonRobotDriver::Get_CurrentJA_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
 
-			rc_state_publisher_ = node_->create_publisher<epson_robot_msgs::msg::RCStatus>(epson_service_topic_name+"/rc_status", 1);
+		Reset_service_ =
+		node_->create_service<epson_robot_msgs::srv::Reset>
+		(epson_service_topic_name+"/reset",
+			std::bind(&EpsonRobotDriver::Reset_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-			digital_output_common_subscriber_=node_->create_subscription<epson_robot_msgs::msg::DigitalOutputCommon>(
-			epson_service_topic_name+"/digital_output_common", 1,
-			std::bind(&EpsonRobotDriver::digital_output_common_subscriber_func,this, std::placeholders::_1)
-			);
+		Set_DigitalOutput_Bit_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetDigitalOutputBit>
+		(epson_service_topic_name+"/set_digital_output_bit",
+			std::bind(&EpsonRobotDriver::Set_DigitalOutput_Bit_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
-		   digital_input_common_publisher_= node_->create_publisher<epson_robot_msgs::msg::DigitalInputCommon>(epson_service_topic_name+"/digital_input_common", 1);
+		Set_DigitalOutput_Byte_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetDigitalOutputByte>
+		(epson_service_topic_name+"/set_digital_output_byte",
+			std::bind(&EpsonRobotDriver::Set_DigitalOutput_Byte_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+		
+		Get_DigitalOutput_Bit_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalOutputBit>
+		(epson_service_topic_name+"/get_digital_output_bit",
+			std::bind(&EpsonRobotDriver::Get_DigitalOutput_Bit_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
 
+		Get_DigitalOutput_Byte_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalOutputByte>
+		(epson_service_topic_name+"/get_digital_output_byte",
+			std::bind(&EpsonRobotDriver::Get_DigitalOutput_Byte_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_DigitalOutput_Word_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalOutputWord>
+		(epson_service_topic_name+"/get_digital_output_word",
+			std::bind(&EpsonRobotDriver::Get_DigitalOutput_Word_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_DigitalInput_Bit_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalInputBit>
+		(epson_service_topic_name+"/get_digital_input_bit",
+			std::bind(&EpsonRobotDriver::Get_DigitalInput_Bit_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_DigitalInput_Byte_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalInputByte>
+		(epson_service_topic_name+"/get_digital_input_byte",
+			std::bind(&EpsonRobotDriver::Get_DigitalInput_Byte_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_DigitalInput_Word_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetDigitalInputWord>
+		(epson_service_topic_name+"/get_digital_input_word",
+			std::bind(&EpsonRobotDriver::Get_DigitalInput_Word_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Terminate_service_ =
+		node_->create_service<epson_robot_msgs::srv::Terminate>
+		(epson_service_topic_name+"/terminate",
+			std::bind(&EpsonRobotDriver::Terminate_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+		
+		Set_Weight_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetWeight>
+		(epson_service_topic_name+"/set_weight",
+			std::bind(&EpsonRobotDriver::Set_Weight_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_Weight_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetWeight>
+		(epson_service_topic_name+"/get_weight",
+			std::bind(&EpsonRobotDriver::Get_Weight_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Set_Inertia_service_ =
+		node_->create_service<epson_robot_msgs::srv::SetInertia>
+		(epson_service_topic_name+"/set_inertia",
+			std::bind(&EpsonRobotDriver::Set_Inertia_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+					
+		Get_Inertia_service_ =
+		node_->create_service<epson_robot_msgs::srv::GetInertia>
+		(epson_service_topic_name+"/get_inertia",
+			std::bind(&EpsonRobotDriver::Get_Inertia_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Set_Eccentricity_service_	= 
+		node_->create_service<epson_robot_msgs::srv::SetEccentricity>
+		(epson_service_topic_name+"/set_eccentricity",
+			std::bind(&EpsonRobotDriver::Set_Eccentricity_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_Eccentricity_service_	= 
+		node_->create_service<epson_robot_msgs::srv::GetEccentricity>
+		(epson_service_topic_name+"/get_eccentricity",
+			std::bind(&EpsonRobotDriver::Get_Eccentricity_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Set_BufferSize_service_	= 
+		node_->create_service<epson_robot_msgs::srv::SetBufferSize>
+		(epson_service_topic_name+"/set_buffer_size",
+			std::bind(&EpsonRobotDriver::Set_BufferSize_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+		Get_BufferSize_service_	= 
+		node_->create_service<epson_robot_msgs::srv::GetBufferSize>
+		(epson_service_topic_name+"/get_buffer_size",
+			std::bind(&EpsonRobotDriver::Get_BufferSize_service_bound_func,
+					this, std::placeholders::_1, std::placeholders::_2));
+
+
+		rc_state_publisher_ = node_->create_publisher<epson_robot_msgs::msg::RCStatus>(epson_service_topic_name+"/rc_status", 1);
+
+		digital_output_common_subscriber_=node_->create_subscription<epson_robot_msgs::msg::DigitalOutputCommon>(
+		epson_service_topic_name+"/digital_output_common", 1,
+		std::bind(&EpsonRobotDriver::digital_output_common_subscriber_func,this, std::placeholders::_1)
+		);
+
+		digital_input_common_publisher_= node_->create_publisher<epson_robot_msgs::msg::DigitalInputCommon>(epson_service_topic_name+"/digital_input_common", 1);
 	}
 
 	short EpsonRobotDriver::Prepare_RB_Activate()
@@ -816,15 +842,16 @@ namespace epson_robot_control{
 
 		//Verify that the robot model specified by the argument matches the one registered in the controller
 		ret=rtmc_client_->RBCheck(rb_model);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
-			RCLCPP_ERROR(logger_, "The model registered in the controller differs from the robot,RBCheck,CLIENT_ERR");
+			if(ret == epson_rtmc_client::CLIENT_ERR) RCLCPP_ERROR(logger_, "The model registered in the controller differs from the robot,RBCheck,epson_rtmc_client::CLIENT_ERR");
+			else OutputErrLog(ret,"RB_Check");
 			return ret;
 		}
 
 		//Specify whether the control target is the robot only, or both the robot and standard I/O output.
 		ret=rtmc_client_->Set_RTMCSendFormat(rtmc_send_format);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_RTMCSendFormat");
 			return ret;
@@ -832,7 +859,7 @@ namespace epson_robot_control{
 
 		//Specify whether the target for current value acquisition is the robot only, or both the robot and standard I/O inputs.
 		ret=rtmc_client_->Set_RTMCRecvFormat(rtmc_recv_format);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_RTMCRecvFormat");
 			return ret;
@@ -840,7 +867,7 @@ namespace epson_robot_control{
 
 		//Specify the buffer size in the controller for storing motion command values.
 		ret=rtmc_client_->Set_BufferSize(bufsize);
-		if(ret != CLIENT_SUCCESS)
+		if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			OutputErrLog(ret,"Set_BufferSize");
 			return ret;
@@ -850,7 +877,7 @@ namespace epson_robot_control{
 		{
 			//Set the weight of the hand attached to the robot's end-effector and the object being gripped
 			ret=rtmc_client_->Set_Weight(weight.weight_val);
-			if(ret != CLIENT_SUCCESS)
+			if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 			{
 				OutputErrLog(ret,"Set_Weight");
 				return ret;
@@ -863,7 +890,7 @@ namespace epson_robot_control{
 			{
 				//Retrieve the inertia of the hand attached to the robot's end-effector and the object being gripped.
 				ret=rtmc_client_->Get_Inertia(&(inertia.inertia_val));
-				if(ret != CLIENT_SUCCESS)
+				if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 				{
 					OutputErrLog(ret,"Get_Inertia");
 					return ret;
@@ -871,7 +898,7 @@ namespace epson_robot_control{
 
 				//Set the inertia of the hand attached to the robot's end-effector and the object being gripped.
 				ret=rtmc_client_->Set_Inertia(inertia.inertia_val,eccentricity.eccentricity_val);
-				if(ret != CLIENT_SUCCESS)
+				if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 				{
 					OutputErrLog(ret,"Set_Inertia");
 					return ret;
@@ -882,7 +909,7 @@ namespace epson_robot_control{
 				{
 					//Set the inertia of the hand attached to the robot's end-effector and the object being gripped.
 					ret=rtmc_client_->Set_Inertia(inertia.inertia_val);
-					if(ret != CLIENT_SUCCESS)
+					if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 					{
 						OutputErrLog(ret,"Set_Inertia");
 						return ret;
@@ -890,7 +917,7 @@ namespace epson_robot_control{
 				}else{
 					//Set the inertia of the hand attached to the robot's end-effector and the object being gripped.
 					ret=rtmc_client_->Set_Inertia(inertia.inertia_val,eccentricity.eccentricity_val);
-					if(ret != CLIENT_SUCCESS)
+					if(ret != epson_rtmc_client::CLIENT_SUCCESS)
 					{
 						OutputErrLog(ret,"Set_Inertia");
 						return ret;
@@ -902,7 +929,7 @@ namespace epson_robot_control{
 		}
 		
 
-		return CLIENT_SUCCESS;
+		return epson_rtmc_client::CLIENT_SUCCESS;
 	}
 
 	short EpsonRobotDriver::Wrap_Exec_RTMC(vector<double> cmd_,vector<double>& ppos_)
@@ -940,12 +967,12 @@ namespace epson_robot_control{
 		short ret=0;
 
 		ret=rtmc_client_->Get_CurrentJA(ppos_);
-		if(ret==CLIENT_SUCCESS)
+		if(ret==epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			if(num_joints_==JOINTS_SCARA) millimeter2meter(&ppos_[2]);
 			pcmd_=ppos_;
 		}
-		if(ret!=CLIENT_RTMC_MODE_ERR)	NeedOutputErrLog_forGetCurrentJA=true;
+		if(ret!=epson_rtmc_client::CLIENT_RTMC_MODE_ERR)	NeedOutputErrLog_forGetCurrentJA=true;
 
 		return ret;
 	}
@@ -954,48 +981,48 @@ namespace epson_robot_control{
 	{
 		switch(err)
 		{
-			case CLIENT_OPERATION_MODE_ERR :
+			case epson_rtmc_client::CLIENT_OPERATION_MODE_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed because epson robot controller's operation mode is not set to Auto mode,%s,CLIENT_OPERATION_MODE_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_RBCHK_ERR :
+			case epson_rtmc_client::CLIENT_RBCHK_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed because the robot model verification is not completed,%s,CLIENT_RBCHK_ERR ",clientapi.c_str());
 			break;
 
-			case CLIENT_RTMC_MODE_ERR :
+			case epson_rtmc_client::CLIENT_RTMC_MODE_ERR :
 			RCLCPP_ERROR(logger_, "This command cannot be executed in the curreent RT Motion Control mode,%s,CLIENT_RTMC_MODE_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_RCERR_STATUS_ERR :
+			case epson_rtmc_client::CLIENT_RCERR_STATUS_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed due to an error in epson robot controller,%s,CLIENT_RCERR_STATUS_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_RCESTOP_STATUS_ERR :
-			RCLCPP_ERROR(logger_, "Command execution failed because epson robot controller is in an emergency stop state,%s,CLIENT_RCESTOP_STATUS_ERR",clientapi.c_str());
+			case epson_rtmc_client::CLIENT_RCSTOP_STATUS_ERR :
+			RCLCPP_ERROR(logger_, "Command execution failed because epson robot controller is in an emergency stop state or normal stop state,%s,CLIENT_RCSTOP_STATUS_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_RCSG_STATUS_ERR :
+			case epson_rtmc_client::CLIENT_RCSG_STATUS_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed because safe guard is in the OPEN state,%s,CLIENT_RCSG_STATUS_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_ERR :
+			case epson_rtmc_client::CLIENT_ERR :
 			;
 			break;
 
-			case CLIENT_COM_ERR :
+			case epson_rtmc_client::CLIENT_COM_ERR :
 			RCLCPP_FATAL(logger_, "Command execution failed due to abnormal communication status,%s,CLIENT_COM_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_TIMEOUT_ERR :
+			case epson_rtmc_client::CLIENT_TIMEOUT_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed due to a timeout ,%s,CLIENT_TIMEOUT_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_ARG_ERR :
+			case epson_rtmc_client::CLIENT_ARG_ERR :
 			RCLCPP_ERROR(logger_, "Command execution failed because the arguments are not appropriate,%s,CLIENT_ARG_ERR",clientapi.c_str());
 			break;
 
-			case CLIENT_UNDEF_ERR :
-			RCLCPP_FATAL(logger_, "Command execution failed due to an undefined error,%s,CLIENT_UNDEF_ERR",clientapi.c_str());
+			case epson_rtmc_client::CLIENT_UNDEF_ERR :
+			RCLCPP_FATAL(logger_, "Command execution failed due to an undefined error,%s,epson_rtmc_client::CLIENT_UNDEF_ERR",clientapi.c_str());
 			break;
 
 			default :
@@ -1018,7 +1045,7 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::RBCheck::Response> response)
 	{
 		short ret=rtmc_client_->RBCheck(request->rb_model);
-		if(ret==CLIENT_SUCCESS) rb_model=request->rb_model;
+		if(ret==epson_rtmc_client::CLIENT_SUCCESS) rb_model=request->rb_model;
 		response->res=ret;					 
 	}
 
@@ -1042,7 +1069,11 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetRTMCSendFormat::Response> response)
 	{
 		short ret=rtmc_client_->Set_RTMCSendFormat(request->rtmc_send_format);
-		if(ret==CLIENT_SUCCESS) rtmc_send_format=request->rtmc_send_format;
+		if(ret==epson_rtmc_client::CLIENT_SUCCESS) 
+		{
+			rtmc_send_format=request->rtmc_send_format;
+			Set_SendRecvMode();
+		}
 		response->res=ret;
 		
 	}
@@ -1059,9 +1090,14 @@ namespace epson_robot_control{
 	void EpsonRobotDriver::Set_RTMCRecvFormat_service_bound_func(const std::shared_ptr<epson_robot_msgs::srv::SetRTMCRecvFormat::Request> request,
 								 std::shared_ptr<epson_robot_msgs::srv::SetRTMCRecvFormat::Response> response)
 	{
-		short ret=rtmc_client_->Set_RTMCRecvFormat(request->rtmc_recv_format);
-		if(ret==CLIENT_SUCCESS) rtmc_recv_format=request->rtmc_recv_format;
-		response->res=ret;
+		short ret = rtmc_client_->Set_RTMCRecvFormat(request->rtmc_recv_format);
+		if(ret == epson_rtmc_client::CLIENT_SUCCESS)
+		{
+			rtmc_recv_format = request->rtmc_recv_format;
+			Set_SendRecvMode();
+		}
+			response->res=ret;
+		
 	}
 
 	void EpsonRobotDriver::Get_RTMCRecvFormat_service_bound_func(const std::shared_ptr<epson_robot_msgs::srv::GetRTMCRecvFormat::Request> /*request*/,
@@ -1123,6 +1159,8 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetRTMCModeEnable::Response> response)
 	{
 		short ret=rtmc_client_->Set_RTMCModeEnable();
+		if (ret == epson_rtmc_client::CLIENT_SUCCESS)
+			robot_control_flg = true;
 		response->res=ret;
 	}
 
@@ -1246,7 +1284,7 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetWeight::Response> response)
 	{
 		short ret=rtmc_client_->Set_Weight(request->weight);
-		if(ret == CLIENT_SUCCESS)
+		if(ret == epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			weight.weight_val=request->weight;
 			weight.weight_default=false;
@@ -1269,7 +1307,7 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetInertia::Response> response)
 	{
 		short ret=rtmc_client_->Set_Inertia(request->inertia);
-		if(ret == CLIENT_SUCCESS)
+		if(ret == epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			inertia.inertia_val=request->inertia;
 			inertia.inertia_default=false;
@@ -1292,7 +1330,7 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetEccentricity::Response> response)
 	{
 		short ret=rtmc_client_->Set_Inertia(inertia.inertia_val,request->eccentricity);
-		if(ret == CLIENT_SUCCESS)
+		if(ret == epson_rtmc_client::CLIENT_SUCCESS)
 		{
 			eccentricity.eccentricity_val=request->eccentricity;
 			eccentricity.eccentricity_default=false;
@@ -1316,7 +1354,7 @@ namespace epson_robot_control{
 								 std::shared_ptr<epson_robot_msgs::srv::SetBufferSize::Response> response)
 	{
 		short ret=rtmc_client_->Set_BufferSize(request->buffer_size);
-		if(ret == CLIENT_SUCCESS) bufsize=request->buffer_size;
+		if(ret == epson_rtmc_client::CLIENT_SUCCESS) bufsize=request->buffer_size;
 		response->res=ret;
 	}
 	

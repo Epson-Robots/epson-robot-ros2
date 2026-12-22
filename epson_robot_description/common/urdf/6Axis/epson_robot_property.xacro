@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- xacro argument -->
+    <xacro:arg name="rb_model" default="" />
+    <xacro:arg name="use_fake_hardware" default="false" />
+    <xacro:arg name="controller_ip" default="" />
+    <xacro:arg name="controller_port" default="" />
+    <xacro:arg name="client_ip" default="" />
+    <xacro:arg name="client_builtinmsg_port" default="" />
+    <xacro:arg name="client_userdata_port" default="" />
+    <xacro:arg name="send_format" default="" />
+    <xacro:arg name="recv_format" default="" />
+    <xacro:arg name="weight" default="" />
+    <xacro:arg name="inertia" default="" />
+    <xacro:arg name="eccentricity" default="" />
+    <xacro:arg name="security" default="" />
+    <xacro:arg name="ca_cert" default="" />
+    <xacro:arg name="client_cert" default="" />
+    <xacro:arg name="key" default="" />
+    <xacro:arg name="governance" default="" />
+    <xacro:arg name="permissions" default="" />
+    <xacro:arg name="password" default="" />
+    <xacro:arg name="buffer_size" default="" />
+    <xacro:arg name="namespace" default="" />
+    <xacro:arg name="log_level" default="" />
+    <xacro:arg name="initial_positions_file" default="$(find epson_robot_description)/common/config/initial_positions.yaml" />
+    <xacro:property name="initial_positions_file" value="$(arg initial_positions_file)" />
+    <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_positions']}"/>
+
+    <!-- Links -->
+    <xacro:property name="BASE_LINK" value="base_link" />
+    <!-- Arm Links -->
+    <xacro:property name="LINK_1" value="j1_link" />
+    <xacro:property name="LINK_2" value="j2_link" />
+    <xacro:property name="LINK_3" value="j3_link" />
+    <xacro:property name="LINK_4" value="j4_link" />
+    <xacro:property name="LINK_5" value="j5_link" />
+    <xacro:property name="LINK_6" value="j6_link" />
+
+    <!-- Joints -->
+    <xacro:property name="BASE_JOINT" value="base_joint" />
+    <!-- Arm Joints -->
+    <xacro:property name="JOINT_1" value="j1_joint" />
+    <xacro:property name="JOINT_2" value="j2_joint" />
+    <xacro:property name="JOINT_3" value="j3_joint" />
+    <xacro:property name="JOINT_4" value="j4_joint" />
+    <xacro:property name="JOINT_5" value="j5_joint" />
+    <xacro:property name="JOINT_6" value="j6_joint" />
+
+    <!-- Meshes -->
+    <xacro:property name="BASE_MESH"  value="epson_robot_description/models/$(arg rb_model)/meshes/base.stl" />
+    <xacro:property name="LINK1_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j1.stl" />
+    <xacro:property name="LINK2_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j2.stl" />
+    <xacro:property name="LINK3_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j3.stl" />
+    <xacro:property name="LINK4_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j4.stl" />
+    <xacro:property name="LINK5_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j5.stl" />
+    <xacro:property name="LINK6_MESH" value="epson_robot_description/models/$(arg rb_model)/meshes/j6.stl" />
+
+    <xacro:property name="true" value="1" />
+    <xacro:property name="false" value="0" />
+
+    <xacro:property name="revolute" value="0" />
+    <xacro:property name="prismatic" value="1" />
+
+</robot>

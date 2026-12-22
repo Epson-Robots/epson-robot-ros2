@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <ros2_control name="EPSON_ROBOT" type="system">
+    <xacro:if value="$(arg use_fake_hardware)">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="model">$(arg rb_model)</param>
+      </hardware>
+      <joint name="${JOINT_1}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j1_joint']}</param>
+        </state_interface>
+      </joint>
+      <joint name="${JOINT_2}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j2_joint']}</param>
+        </state_interface>
+      </joint>
+      <joint name="${JOINT_3}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j3_joint']}</param>
+        </state_interface>
+      </joint>
+      <joint name="${JOINT_4}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j4_joint']}</param>
+        </state_interface>
+       </joint>
+      <joint name="${JOINT_5}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j5_joint']}</param>
+        </state_interface>
+       </joint>
+      <joint name="${JOINT_6}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['j6_joint']}</param>
+        </state_interface>
+       </joint>
+    </xacro:if>
+    
+    <xacro:unless value="$(arg use_fake_hardware)">
+      <hardware>
+        <plugin>epson_robot_control/EpsonRobotHwIf</plugin>
+        <param name="controller_ip">$(arg controller_ip)</param>
+        <param name="controller_port">$(arg controller_port)</param>
+        <param name="client_ip">$(arg client_ip)</param>
+        <param name="client_builtinmsg_port">$(arg client_builtinmsg_port)</param>
+        <param name="client_userdata_port">$(arg client_userdata_port)</param>
+        <param name="send_format">$(arg send_format)</param>
+        <param name="recv_format">$(arg recv_format)</param>
+        <param name="rb_model">$(arg rb_model)</param>
+        <param name="weight">$(arg weight)</param>
+        <param name="inertia">$(arg inertia)</param>
+        <param name="eccentricity">$(arg eccentricity)</param>
+        <param name="security">$(arg security)</param>
+        <param name="ca_cert">$(arg ca_cert)</param>
+        <param name="client_cert">$(arg client_cert)</param>
+        <param name="key">$(arg key)</param>
+        <param name="governance">$(arg governance)</param>
+        <param name="permissions">$(arg permissions)</param>
+        <param name="password">$(arg password)</param>
+        <param name="buffer_size">$(arg buffer_size)</param>
+        <param name="namespace">$(arg namespace)</param>
+        <param name="log_level">$(arg log_level)</param>
+      </hardware>
+      <joint name="${JOINT_1}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+      <joint name="${JOINT_2}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+      <joint name="${JOINT_3}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+      <joint name="${JOINT_4}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+      <joint name="${JOINT_5}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+      <joint name="${JOINT_6}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+
+    </xacro:unless>
+    
+  </ros2_control>
+</robot>

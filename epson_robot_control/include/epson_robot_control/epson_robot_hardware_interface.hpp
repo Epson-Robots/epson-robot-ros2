@@ -33,7 +33,7 @@ namespace epson_robot_control
 		~EpsonRobotHwIf();
 		
 		CallbackReturn on_init
-		(const hardware_interface::HardwareInfo& info) override;
+		(const hardware_interface::HardwareComponentInterfaceParams &params) override;
 
 		std::vector<hardware_interface::StateInterface>
 		export_state_interfaces() override;

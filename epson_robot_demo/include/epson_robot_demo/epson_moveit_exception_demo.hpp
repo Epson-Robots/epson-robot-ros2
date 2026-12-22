@@ -19,7 +19,7 @@
 #include "epson_robot_msgs/msg/rc_status.hpp"
 #include "rtmc/rtmc_definition.h"
 
-#include <moveit/move_group_interface/move_group_interface.h>
+#include <moveit/move_group_interface/move_group_interface.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp/client.hpp>
 #include <controller_manager_msgs/srv/set_hardware_component_state.hpp>

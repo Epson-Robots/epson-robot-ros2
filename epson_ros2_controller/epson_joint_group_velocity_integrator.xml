@@ -1,0 +1,9 @@
+<library path="epson_joint_group_velocity_integrator">
+  <class name="epson_ros2_controller/EpsonJointGroupVelocityIntegrator"
+         type="epson_ros2_controller::EpsonJointGroupVelocityIntegrator"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      ROS 2 Controller for MoveIt Servo
+    </description>
+  </class>
+</library>
